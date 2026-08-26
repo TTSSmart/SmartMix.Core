@@ -9,7 +9,7 @@ namespace SmartMix.Core.Domain.Entities;
 /// Рецепт
 /// </summary>
 [DataContract]
-public class Recipe : Entity<int>, ICloneable<Recipe>
+public class Recipe : Entity<int>
 {
     [DataMember]
     [Required, MaxLength(100)]
@@ -52,7 +52,7 @@ public class Recipe : Entity<int>, ICloneable<Recipe>
     public RecipeId MixerSetId { get; set; } = RecipeId.Empty;
 
     [DataMember]
-    public RecipeMixerGateSettings? RecipeMixerSettings { get; set; }
+    public RecipeMixerSet? RecipeMixerSet { get; set; }
 
     [DataMember]
     public RecipeCategory? RecipeCategory { get; set; }
@@ -72,12 +72,12 @@ public class Recipe : Entity<int>, ICloneable<Recipe>
     public decimal TotalPercentage => Components.Sum(c => c.Percentage);
     public bool IsValidForProduction => TotalPercentage > 99.9m && TotalPercentage < 100.1m && Components.All(c => !c.ComponentId.IsEmpty);
 
-    public Recipe Clone()
+    public override object Clone()
     {
         var clone = (Recipe)MemberwiseClone();
-        clone.Components = Components.Select(c => c.Clone()).ToList();
+        clone.Components = Components.Select(c => (RecipeComponent)c.Clone()).ToList();
         clone.RecipeTimeSettings = RecipeTimeSettings?.Clone();
-        clone.RecipeMixerSettings = RecipeMixerSettings?.Clone();
+        clone.RecipeMixerSet = RecipeMixerSet?.Clone();
         clone.RecipeCategory = RecipeCategory?.Clone();
         clone.CalibLevelHumidity = CalibLevelHumidity.ToDictionary(k => k.Key, v => v.Value.Clone());
         return clone;
@@ -88,7 +88,7 @@ public class Recipe : Entity<int>, ICloneable<Recipe>
 /// Калибровка влажности для рецепта
 /// </summary>
 [DataContract]
-public class RecipeHumidity : ICloneable<RecipeHumidity>
+public class RecipeHumidity
 {
     [DataMember]
     public Moisture Moisture { get; set; } = Moisture.Zero;

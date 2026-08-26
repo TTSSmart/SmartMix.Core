@@ -6,16 +6,16 @@ namespace SmartMix.Core.Domain.Entities;
 /// <summary>
 /// Базовый интерфейс для клонирования сущностей
 /// </summary>
-public interface ICloneable<out T>
+public interface ICloneable
 {
-    T Clone();
+    object Clone();
 }
 
 /// <summary>
 /// Базовый класс сущности с идентификатором
 /// </summary>
 [DataContract]
-public abstract class Entity<TId> : ICloneable<Entity<TId>> where TId : struct
+public abstract class Entity<TId> where TId : struct
 {
     [DataMember]
     public TId Id { get; protected set; }
@@ -35,17 +35,17 @@ public abstract class Entity<TId> : ICloneable<Entity<TId>> where TId : struct
 
     public virtual void UpdateTimestamp() => UpdatedAt = DateTime.UtcNow;
 
-    public abstract Entity<TId> Clone();
+    public abstract object Clone();
 }
 
 /// <summary>
 /// Базовый класс для сущностей с int Id
 /// </summary>
 [DataContract]
-public abstract class Entity : Entity<int>, ICloneable<Entity>
+public abstract class Entity : Entity<int>
 {
     protected Entity() : base() { }
     protected Entity(int id) : base(id) { }
 
-    public override Entity Clone() => (Entity)MemberwiseClone();
+    public override object Clone() => MemberwiseClone();
 }

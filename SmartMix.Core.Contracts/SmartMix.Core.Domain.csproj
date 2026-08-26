@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <Folder Include="BaseModels\" />
+    <Folder Include="Entities\Application\" />
   </ItemGroup>
 
 </Project>

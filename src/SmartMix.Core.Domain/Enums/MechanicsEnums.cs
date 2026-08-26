@@ -131,6 +131,15 @@ public enum DoserUnloadMode
 }
 
 /// <summary>
+/// Режим вибрации/аэрации
+/// </summary>
+public enum VibrationAerationMode
+{
+    Vibration = 0,       // Вибрация
+    Aeration = 1         // Аэрация
+}
+
+/// <summary>
 /// Статус заявки
 /// </summary>
 public enum ApplicationStatus

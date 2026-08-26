@@ -1,6 +1,7 @@
 using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.Runtime.Serialization;
+using System.ComponentModel.DataAnnotations;
 
 namespace SmartMix.Core.Domain.Entities.Mechanisms;
 

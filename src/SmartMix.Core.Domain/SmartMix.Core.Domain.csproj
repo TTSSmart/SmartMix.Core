@@ -8,8 +8,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.Runtime.Serialization" Version="8.0.0" />
     <PackageReference Include="FluentResults" Version="3.16.0" />
+    <PackageReference Include="System.ComponentModel.DataAnnotations" Version="5.0.0" />
+    <PackageReference Include="System.Runtime.Serialization" Version="8.0.0" />
   </ItemGroup>
 
 </Project>

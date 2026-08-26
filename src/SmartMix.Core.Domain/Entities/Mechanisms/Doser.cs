@@ -1,6 +1,7 @@
 using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.Runtime.Serialization;
+using System.ComponentModel.DataAnnotations;
 
 namespace SmartMix.Core.Domain.Entities.Mechanisms;
 
@@ -48,6 +49,18 @@ public abstract class Mechanism : Entity<int>, IMechanic, ICloneable<Mechanism>
     public abstract Mechanism Clone();
     public abstract void UpdateFromRegisters(RegistersData registers);
     public abstract void ValidateConfig();
+
+    // IMechanic implementation
+    MechanicsType IMechanic.Type => Type;
+    int IMechanic.Number => Number;
+    string IMechanic.Name => Name;
+    bool IMechanic.IsEnabled => IsEnabled;
+    bool IMechanic.IsInAlarm => IsInAlarm;
+    string IMechanic.AlarmMessage => AlarmMessage;
+    DateTime IMechanic.LastUpdate => LastUpdate;
+
+    void IMechanic.UpdateFromRegisters(RegistersData registers) => UpdateFromRegisters(registers);
+    void IMechanic.ValidateConfig() => ValidateConfig();
 }
 
 [DataContract]

@@ -16,7 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SmartMix.Core.Application\SmartMix.Core.Application.csproj" />
-    <ProjectReference Include="..\SmartMix.Core.Contracts\SmartMix.Core.Contracts.csproj" />
+    <ProjectReference Include="..\SmartMix.Core.Contracts\SmartMix.Core.Domain.csproj" />
     <ProjectReference Include="..\SmartMix.Core.Infrastructure\SmartMix.Core.Infrastructure.csproj" />
   </ItemGroup>
 

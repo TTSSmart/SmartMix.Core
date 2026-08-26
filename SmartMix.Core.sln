@@ -11,7 +11,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartMix.Core.Application",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartMix.Core.API", "SmartMix.Core.API\SmartMix.Core.API.csproj", "{2D244434-C5D4-4200-9105-5AF91826C79B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartMix.Core.Contracts", "SmartMix.Core.Contracts\SmartMix.Core.Contracts.csproj", "{61412B99-E235-4B6D-8741-11D02613A04B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartMix.Core.Domain", "SmartMix.Core.Contracts\SmartMix.Core.Domain.csproj", "{61412B99-E235-4B6D-8741-11D02613A04B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
