@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SmartMix.Core.Application.Interfaces;
 using SmartMix.Core.Domain.ValueObjects;
@@ -21,14 +21,15 @@ public class ModbusTcpClientWrapper : IPlcClient, IDisposable
     public bool IsConnected => _client.Connected;
 
     public ModbusTcpClientWrapper(
+        ModbusTcpClient client,
         IOptions<PlcOptions> options,
         ILogger<ModbusTcpClientWrapper> logger)
     {
         _options = options;
         _logger = logger;
-        _client = new ModbusTcpClient(options.Value.Host, options.Value.Port);
+        _client = client;
 
-        _client.OnException += (s, e) => _logger.LogError(e.Exception, "Modbus exception");
+        _client.OnException += (s, e) => _logger.LogError("Modbus exception: {Message}", e.Message);
         _client.OnResponse += (s, e) => _logger.LogDebug("Modbus response: Function={Function}, DataLength={Length}", e.Function, e.Data.Length);
     }
 
@@ -63,12 +64,11 @@ public class ModbusTcpClientWrapper : IPlcClient, IDisposable
             if (response.Length < 2)
                 throw new InvalidOperationException("Invalid response length");
 
-            var dataLength = response[8];
             var result = new ushort[count];
 
-            for (int i = 0; i < count && (9 + i * 2) < response.Length; i++)
+            for (int i = 0; i < count && (1 + i * 2 + 1) < response.Length; i++)
             {
-                result[i] = (ushort)(response[9 + i * 2] << 8 | response[9 + i * 2 + 1]);
+                result[i] = (ushort)(response[1 + i * 2] << 8 | response[1 + i * 2 + 1]);
             }
 
             return result;
@@ -109,6 +109,15 @@ public class ModbusTcpClientWrapper : IPlcClient, IDisposable
             _client.WriteMultipleRegister(0, _options.Value.UnitId, startAddress, bytes, ref result);
         }, ct);
     }
+
+    public Task WriteVariableAsync(string variableName, object value, CancellationToken ct = default)
+        => throw new NotSupportedException("Запись по имени переменной доступна в UnifiedPlcClient.");
+
+    public int GetIntValue(string name) => 0;
+    public uint GetUIntValue(string name) => 0;
+    public float GetFloatValue(string name) => 0f;
+    public bool GetBoolValue(string name) => false;
+    public ushort[] GetArrayValue(string name) => Array.Empty<ushort>();
 
     public void Dispose()
     {

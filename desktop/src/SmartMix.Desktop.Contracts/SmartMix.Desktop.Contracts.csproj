@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>BSU.API</AssemblyName>
+    <RootNamespace>BSU.API</RootNamespace>
+    <Description>Порт моделей BSU.API (DTO, Data, RestObjects, Enums) на .NET 8. WCF-контракты не переносятся.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SmartMix.Desktop.Utils\SmartMix.Desktop.Utils.csproj" />
+  </ItemGroup>
+</Project>

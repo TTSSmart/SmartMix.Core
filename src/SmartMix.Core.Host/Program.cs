@@ -3,7 +3,10 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using SmartMix.Core.Application;
+using Microsoft.Extensions.Options;
 using SmartMix.Core.Infrastructure;
+using SmartMix.Core.Infrastructure.Configuration;
+using SmartMix.Core.Infrastructure.Persistence.TypeHandlers;
 using SmartMix.Core.Domain.Services;
 using SmartMix.Core.Domain.Events;
 using SmartMix.Core.Infrastructure.HostedServices;
@@ -37,12 +40,9 @@ public class Program
         builder.Services.Configure<DatabaseOptions>(builder.Configuration.GetSection(DatabaseOptions.SectionName));
         builder.Services.Configure<LoggingOptions>(builder.Configuration.GetSection(LoggingOptions.SectionName));
         builder.Services.Configure<LineOptions>(builder.Configuration.GetSection(LineOptions.SectionName));
-        builder.Services.ValidateOptions<PlcOptions>();
-        services.AddOptions<DatabaseOptions>().ValidateDataAnnotations().ValidateOnStart();
 
         // Core Domain Services
         builder.Services.AddSingleton<BatchingOrchestrator>();
-        builder.Services.AddSingleton<RecipeCalculator>();
         builder.Services.AddSingleton<ConsumptionTracker>();
         builder.Services.AddSingleton<AlarmProcessor>();
         builder.Services.AddSingleton<IDomainEventPublisher, InMemoryDomainEventPublisher>();
@@ -56,6 +56,9 @@ public class Program
         builder.Services.AddHostedService<AlarmMonitoringHostedService>();
         builder.Services.AddHostedService<MotoHourRecordingHostedService>();
         builder.Services.AddHostedService<LicenseMonitoringHostedService>();
+
+        // Register Dapper TypeHandlers for Value Objects
+        DapperTypeHandlersRegistration.RegisterAll();
 
         // Build and run
         var host = builder.Build();

@@ -1,8 +1,10 @@
-using SmartMix.Core.Domain.Entities;
+﻿using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.Entities.Mechanisms;
 using SmartMix.Core.Domain.ValueObjects;
 
 namespace SmartMix.Core.Domain.Specifications;
+
+using SmartMix.Core.Domain.Services;
 
 /// <summary>
 /// Базовый интерфейс спецификации

@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Enums;
+﻿using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
@@ -46,7 +46,27 @@ public class MotoHourComponent : ICloneable<MotoHourComponent>
     [DataMember]
     public TimeSpan Hours { get; set; } = TimeSpan.Zero;
 
-    public MotoHourComponent Clone() => (MotoHourComponent)MemberwiseClone();
+    /// <summary>Идентификатор типа элемента (legacy: Type : TypeElementMotoHour).</summary>
+    [DataMember]
+    public int TypeElementId { get; set; }
+
+    /// <summary>Тип элемента (legacy: Type : TypeElementMotoHour).</summary>
+    public TypeElementMotoHour? TypeElement { get; set; }
+
+    /// <summary>Идентификатор марки элемента (legacy: Mark : MarkElement).</summary>
+    [DataMember]
+    public int MarkId { get; set; }
+
+    /// <summary>Марка элемента (legacy: Mark : MarkElement).</summary>
+    public MarkElement? Mark { get; set; }
+
+    public MotoHourComponent Clone()
+    {
+        var clone = (MotoHourComponent)MemberwiseClone();
+        clone.TypeElement = TypeElement?.Clone();
+        clone.Mark = Mark?.Clone();
+        return clone;
+    }
 }
 
 /// <summary>

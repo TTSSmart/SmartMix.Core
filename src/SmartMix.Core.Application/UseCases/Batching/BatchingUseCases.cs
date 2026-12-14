@@ -1,9 +1,10 @@
-using SmartMix.Core.Application.Interfaces;
+﻿using SmartMix.Core.Application.Interfaces;
 using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.ValueObjects;
 using SmartMix.Core.Domain.Events;
 using SmartMix.Core.Domain.Services;
 using SmartMix.Core.Domain.Specifications;
+using SmartMix.Core.Domain;
 
 namespace SmartMix.Core.Application.UseCases.Batching;
 
@@ -35,7 +36,7 @@ public class StartBatchUseCase
         if (application == null)
             return StartBatchResult.Failure("Заявка не найдена");
 
-        var canStartSpec = new CanStartBatch();
+        var canStartSpec = new BatchingSpecifications.CanStartBatch();
         if (!canStartSpec.IsSatisfiedBy(application))
             return StartBatchResult.Failure(canStartSpec.GetFailureReason(application));
 
@@ -47,7 +48,7 @@ public class StartBatchUseCase
         if (recipe == null)
             return StartBatchResult.Failure($"Рецепт {layer.Recipe.Id} не найден");
 
-        var recipeSpec = new RecipeValidForProduction();
+        var recipeSpec = new BatchingSpecifications.RecipeValidForProduction();
         if (!recipeSpec.IsSatisfiedBy(recipe))
             return StartBatchResult.Failure($"Рецепт невалиден: {recipeSpec.GetFailureReason(recipe)}");
 
@@ -61,14 +62,14 @@ public class StartBatchUseCase
         application.LastSaveBatchNum = 0;
         await _applicationRepository.UpdateAsync(application, ct);
 
-        return StartBatchResult.Success(batchResult.Context!);
+        return StartBatchResult.Succeeded(batchResult.Context!);
     }
 }
 
 public record StartBatchCommand(int ApplicationId, int MixerNumber);
 public record StartBatchResult(bool Success, string? ErrorMessage, BatchingContext? Context)
 {
-    public static StartBatchResult Success(BatchingContext context) => new(true, null, context);
+    public static StartBatchResult Succeeded(BatchingContext context) => new(true, null, context);
     public static StartBatchResult Failure(string error) => new(false, error, null);
 }
 
@@ -90,7 +91,7 @@ public class DoseMaterialUseCase
     {
         var result = _orchestrator.ProcessDosingCommand(command.MixerNumber, new DosingCommand
         {
-            MaterialId = command.MaterialId,
+            MaterialId = (MaterialId)command.MaterialId,
             Mode = command.Mode
         });
 
@@ -100,32 +101,27 @@ public class DoseMaterialUseCase
         var plcCommand = result.Command!;
         await SendPlcCommandAsync(plcCommand, ct);
 
-        return DoseMaterialResult.Success(plcCommand);
+        return DoseMaterialResult.Succeeded(plcCommand);
     }
 
     private async Task SendPlcCommandAsync(PlcDosingCommand command, CancellationToken ct)
     {
-        var nvi = PlcVarsPatterns.Nvi;
-        var nci = PlcVarsPatterns.Nci;
+        await _plcClient.WriteVariableAsync(
+            string.Format(PlcVarsPatterns.Nvi.BunkerTargetWeight, command.BunkerNumber),
+            command.TargetWeight.Grams, ct);
 
-        await _plcClient.WriteSingleRegisterAsync(
-            (ushort)nvi.BunkerTargetWeight(command.BunkerNumber),
-            (ushort)command.TargetWeight.Grams, ct);
+        await _plcClient.WriteVariableAsync(
+            string.Format(PlcVarsPatterns.Nvi.BunkerPriority, command.BunkerNumber), 1, ct);
 
-        await _plcClient.WriteSingleRegisterAsync(
-            (ushort)nvi.BunkerPriority(command.BunkerNumber),
-            1, ct);
-
-        await _plcClient.WriteSingleRegisterAsync(
-            (ushort)nvi.StartDosing(command.BunkerNumber),
-            1, ct);
+        await _plcClient.WriteVariableAsync(
+            string.Format(PlcVarsPatterns.Nvi.StartDosing, command.BunkerNumber), 1, ct);
     }
 }
 
 public record DoseMaterialCommand(int MixerNumber, int MaterialId, DosingMode Mode = DosingMode.Auto);
 public record DoseMaterialResult(bool Success, string? ErrorMessage, PlcDosingCommand? Command)
 {
-    public static DoseMaterialResult Success(PlcDosingCommand cmd) => new(true, null, cmd);
+    public static DoseMaterialResult Succeeded(PlcDosingCommand cmd) => new(true, null, cmd);
     public static DoseMaterialResult Failure(string error) => new(false, error, null);
 }
 
@@ -172,14 +168,16 @@ public class CompleteBatchUseCase
             }
         }
 
-        return result;
+        return result.Success
+            ? CompleteBatchResult.Succeeded(result.ApplicationId)
+            : CompleteBatchResult.Failure(result.ErrorMessage ?? "Не удалось завершить замес");
     }
 }
 
 public record CompleteBatchCommand(int MixerNumber, bool Success, string? ErrorMessage = null);
 public record CompleteBatchResult(bool Success, string? ErrorMessage, int ApplicationId)
 {
-    public static CompleteBatchResult Success(int appId) => new(true, null, appId);
+    public static CompleteBatchResult Succeeded(int appId) => new(true, null, appId);
     public static CompleteBatchResult Failure(string error) => new(false, error, 0);
 }
 

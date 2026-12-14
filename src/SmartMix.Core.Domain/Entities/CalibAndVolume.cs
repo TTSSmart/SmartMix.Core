@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.ValueObjects;
+﻿using SmartMix.Core.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 
@@ -80,6 +80,15 @@ public class ApplicationVolume : Entity<int>, ICloneable<ApplicationVolume>
 
     [DataMember]
     public Volume AdditiveVolume { get; set; } = Volume.Zero;
+
+    [DataMember(IsRequired = true)]
+    public int MixerNumber { get; set; }
+
+    [DataMember(IsRequired = true)]
+    public float VolumeBatch { get; set; }
+
+    [DataMember(IsRequired = true)]
+    public bool LastBatchFlagVolume { get; set; }
 
     public ApplicationVolume Clone()
     {

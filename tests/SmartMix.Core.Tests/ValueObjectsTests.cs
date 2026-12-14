@@ -1,4 +1,4 @@
-using FluentAssertions;
+﻿using FluentAssertions;
 using SmartMix.Core.Domain.ValueObjects;
 using Xunit;
 

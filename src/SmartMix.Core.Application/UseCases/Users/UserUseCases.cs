@@ -1,4 +1,4 @@
-using SmartMix.Core.Application.Interfaces;
+﻿using SmartMix.Core.Application.Interfaces;
 using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.ValueObjects;
 using SmartMix.Core.Domain.Events;
@@ -40,7 +40,7 @@ public class AuthenticateUserUseCase
             IpAddress = command.IpAddress
         });
 
-        return AuthenticateResult.Success(token, user);
+        return AuthenticateResult.Succeeded(token, user);
     }
 
     private bool VerifyPassword(string password, string hash)
@@ -57,7 +57,7 @@ public class AuthenticateUserUseCase
 public record AuthenticateCommand(string Username, string Password, string IpAddress);
 public record AuthenticateResult(bool Success, string? ErrorMessage, string? Token, User? User)
 {
-    public static AuthenticateResult Success(string token, User user) => new(true, null, token, user);
+    public static AuthenticateResult Succeeded(string token, User user) => new(true, null, token, user);
     public static AuthenticateResult Failure(string error) => new(false, error, null, null);
 }
 
@@ -85,7 +85,7 @@ public class ChangePasswordUseCase
         user.PasswordHash = HashPassword(command.NewPassword);
         await _userRepository.UpdateAsync(user, ct);
 
-        return ChangePasswordResult.Success();
+        return ChangePasswordResult.Succeeded();
     }
 
     private bool VerifyPassword(string password, string hash) => password == hash;
@@ -95,6 +95,6 @@ public class ChangePasswordUseCase
 public record ChangePasswordCommand(int UserId, string CurrentPassword, string NewPassword);
 public record ChangePasswordResult(bool Success, string? ErrorMessage)
 {
-    public static ChangePasswordResult Success() => new(true, null);
+    public static ChangePasswordResult Succeeded() => new(true, null);
     public static ChangePasswordResult Failure(string error) => new(false, error);
 }

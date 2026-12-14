@@ -1,6 +1,9 @@
-using System;
+﻿using System;
 
 namespace SmartMix.Core.Domain.Events;
+
+using SmartMix.Core.Domain.Services;
+using SmartMix.Core.Domain.ValueObjects;
 
 /// <summary>
 /// Базовый интерфейс доменного события
@@ -33,7 +36,7 @@ public record MaterialDosingStartedEvent : DomainEvent
     public int ApplicationId { get; init; }
     public int MixerNumber { get; init; }
     public int MaterialId { get; init; }
-    public decimal TargetWeightKg { get; init; }
+    public MaterialWeight TargetWeight { get; init; }
 }
 
 public record MaterialDosingCompletedEvent : DomainEvent
@@ -41,8 +44,8 @@ public record MaterialDosingCompletedEvent : DomainEvent
     public int ApplicationId { get; init; }
     public int MixerNumber { get; init; }
     public int MaterialId { get; init; }
-    public decimal TargetWeightKg { get; init; }
-    public decimal ActualWeightKg { get; init; }
+    public MaterialWeight TargetWeight { get; init; }
+    public MaterialWeight ActualWeight { get; init; }
 }
 
 public record MixingStartedEvent : DomainEvent
@@ -66,9 +69,9 @@ public record OverdoseDetectedEvent : DomainEvent
     public int ApplicationId { get; init; }
     public int MixerNumber { get; init; }
     public int MaterialId { get; init; }
-    public decimal TargetWeightKg { get; init; }
-    public decimal ActualWeightKg { get; init; }
-    public decimal ExcessKg { get; init; }
+    public MaterialWeight TargetWeight { get; init; }
+    public MaterialWeight ActualWeight { get; init; }
+    public MaterialWeight Excess { get; init; }
 }
 
 /// <summary>
@@ -78,11 +81,11 @@ public record MaterialConsumedEvent : DomainEvent
 {
     public int BunkerNumber { get; init; }
     public int MaterialId { get; init; }
-    public decimal WeightKg { get; init; }
+    public MaterialWeight Weight { get; init; }
     public int ApplicationId { get; init; }
     public int BatchNumber { get; init; }
-    public decimal TotalMaterialConsumedKg { get; init; }
-    public decimal TotalBunkerConsumedKg { get; init; }
+    public MaterialWeight TotalMaterialConsumed { get; init; }
+    public MaterialWeight TotalBunkerConsumed { get; init; }
 }
 
 public record ConsumptionCountersResetEvent : DomainEvent

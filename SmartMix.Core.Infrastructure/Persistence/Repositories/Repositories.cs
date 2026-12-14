@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using SmartMix.Core.Application.Abstractions;
 using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.ValueObjects;

@@ -1,3 +1,4 @@
+using SmartMix.Core.Domain;
 using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.Runtime.Serialization;
@@ -80,7 +81,7 @@ public class SkipConfig : ICloneable<SkipConfig>
 public class SkipState : ICloneable<SkipState>
 {
     [DataMember]
-    public SkipStatus Status { get; set; }
+    public SkipStatus Status { get; set; } = SkipStatus.Unknown;
 
     [DataMember]
     public int BatchPhase { get; set; }
@@ -122,21 +123,19 @@ public class SkipState : ICloneable<SkipState>
 
     public void UpdateFromRegisters(RegistersData registers, int number, SkipConfig config)
     {
-        var nvo = PlcVarsPatterns.Nvo;
-        var nci = PlcVarsPatterns.Nci;
 
-        Status = (SkipStatus)registers.GetInt(nci.SkipBatchPhase(number));
-        BatchPhase = registers.GetInt(nci.SkipBatchPhase(number));
-        CurrentWeight = registers.GetFloat(nvo.SkipCurrentWeight(number)).ToMaterialWeight();
-        BunkerWeight = registers.GetFloat(nvo.SkipBunkerWeight(number)).ToMaterialWeight();
-        CurrentBunkerNumber = registers.GetInt(nvo.SkipCurrentBunker(number));
-        ApplicationNumber = registers.GetInt(nvo.SkipApplicationNumber(number));
-        BatchNumber = registers.GetInt(nvo.SkipBatchNumber(number));
-        RemainingTimeToUnload = TimeSpan.FromSeconds(registers.GetInt(nvo.SkipRemainingStartUnloadTime(number)));
-        RemainingUnloadTime = TimeSpan.FromSeconds(registers.GetInt(nvo.SkipRemainingUnloadTime(number)));
-        IsPaused = registers.GetBool(nvo.SkipIsPaused(number));
-        ErrorCode = registers.GetInt(nvo.SkipErrorCode(number));
-        MotoHours = registers.GetInt(nvo.SkipMotoHours(number));
+        Status = (SkipStatus)registers.GetInt(number.SkipBatchPhase());
+        BatchPhase = registers.GetInt(number.SkipBatchPhase());
+        CurrentWeight = registers.GetFloat(number.SkipCurrentWeight()).ToMaterialWeight();
+        CurrentBunkerNumber = registers.GetInt(number.SkipCurrentBunker());
+        BunkerWeight = registers.GetFloat(number.SkipBunkerWeight(CurrentBunkerNumber)).ToMaterialWeight();
+        ApplicationNumber = registers.GetInt(number.SkipApplicationNumber());
+        BatchNumber = registers.GetInt(number.SkipBatchNumber());
+        RemainingTimeToUnload = TimeSpan.FromSeconds(registers.GetInt(number.SkipRemainingStartUnloadTime()));
+        RemainingUnloadTime = TimeSpan.FromSeconds(registers.GetInt(number.SkipRemainingUnloadTime()));
+        IsPaused = registers.GetBool(number.SkipIsPaused());
+        ErrorCode = registers.GetInt(number.SkipErrorCode());
+        MotoHours = registers.GetInt(number.SkipMotoHours());
     }
 }
 
@@ -242,20 +241,18 @@ public class AccumulatorState : ICloneable<AccumulatorState>
 
     public void UpdateFromRegisters(RegistersData registers, int number, AccumulatorConfig config)
     {
-        var nvo = PlcVarsPatterns.Nvo;
-        var nci = PlcVarsPatterns.Nci;
 
-        Status = (AccumulatorStatus)registers.GetInt(nci.AccumulatorBatchPhase(number));
-        BatchPhase = registers.GetInt(nci.AccumulatorBatchPhase(number));
-        CurrentWeight = registers.GetFloat(nvo.AccumulatorCurrentWeight(number)).ToMaterialWeight();
-        NalipWeight = registers.GetFloat(nci.AccumWeightNalip(number)).ToMaterialWeight();
-        ApplicationNumber = registers.GetInt(nvo.AccumulatorApplicationNumber(number));
-        BatchNumber = registers.GetInt(nvo.AccumulatorBatchNumber(number));
-        RemainingTimeToUnload = TimeSpan.FromSeconds(registers.GetInt(nvo.AccumulatorRemainingStartUnloadTime(number)));
-        RemainingUnloadTime = TimeSpan.FromSeconds(registers.GetInt(nvo.AccumulatorRemainingUnloadTime(number)));
-        IsPaused = registers.GetBool(nvo.AccumulatorIsPaused(number));
-        ErrorCode = registers.GetInt(nvo.AccumulatorErrorCode(number));
-        MotoHours = registers.GetInt(nvo.AccumulatorMotoHours(number));
+        Status = (AccumulatorStatus)registers.GetInt(number.AccumulatorBatchPhase());
+        BatchPhase = registers.GetInt(number.AccumulatorBatchPhase());
+        CurrentWeight = registers.GetFloat(number.AccumulatorCurrentWeight()).ToMaterialWeight();
+        NalipWeight = registers.GetFloat(number.AccumWeightNalip()).ToMaterialWeight();
+        ApplicationNumber = registers.GetInt(number.AccumulatorApplicationNumber());
+        BatchNumber = registers.GetInt(number.AccumulatorBatchNumber());
+        RemainingTimeToUnload = TimeSpan.FromSeconds(registers.GetInt(number.AccumulatorRemainingStartUnloadTime()));
+        RemainingUnloadTime = TimeSpan.FromSeconds(registers.GetInt(number.AccumulatorRemainingUnloadTime()));
+        IsPaused = registers.GetBool(number.AccumulatorIsPaused());
+        ErrorCode = registers.GetInt(number.AccumulatorErrorCode());
+        MotoHours = registers.GetInt(number.AccumulatorMotoHours());
     }
 }
 
@@ -407,22 +404,19 @@ public class BunkerState : ICloneable<BunkerState>
 
     public void UpdateFromRegisters(RegistersData registers, int number, BunkerConfig config)
     {
-        var nvo = PlcVarsPatterns.Nvo;
-        var nci = PlcVarsPatterns.Nci;
-        var conf = PlcVarsPatterns.Conf;
 
-        CurrentWeight = registers.GetFloat(nvo.BunkerCurrentWeight(number)).ToMaterialWeight();
-        CurrentMaterialId = new MaterialId(registers.GetInt(nvo.BunkerCurrentMaterial(number)));
-        IsActive = registers.GetBool(nci.BunkerUse(number));
-        IsInAlarm = registers.GetBool(nvo.BunkerAlarm(number));
-        ConsumptionWeight = registers.GetFloat(nvo.BunkerConsumptionWeight(number)).ToMaterialWeight();
-        AutoLoadCount = registers.GetInt(nvo.BunkerAutoCount(number));
-        ManualLoadCount = registers.GetInt(nvo.BunkerManualCount(number));
-        CorrectWeight = registers.GetFloat(nvo.BunkerCorrectWeight(number)).ToMaterialWeight();
-        NeedWeight = registers.GetFloat(nvo.BunkerNeedWeight(number)).ToMaterialWeight();
-        Priority = registers.GetInt(nvo.BunkerPriority(number));
-        HighLevel = registers.GetBool(nvo.BunkerHighLevel(number));
-        LowLevel = registers.GetBool(nvo.BunkerLowLevel(number));
-        FilterActive = registers.GetBool(nvo.BunkerFilterActive(number));
+        CurrentWeight = registers.GetFloat(number.BunkerCurrentWeight()).ToMaterialWeight();
+        CurrentMaterialId = (MaterialId)registers.GetInt(number.BunkerCurrentMaterial());
+        IsActive = registers.GetBool(number.BunkerUse());
+        IsInAlarm = registers.GetBool(number.BunkerAlarm());
+        ConsumptionWeight = registers.GetFloat(number.BunkerConsumptionWeight()).ToMaterialWeight();
+        AutoLoadCount = registers.GetInt(number.BunkerAutoCount());
+        ManualLoadCount = registers.GetInt(number.BunkerManualCount());
+        CorrectWeight = registers.GetFloat(number.BunkerCorrectWeight()).ToMaterialWeight();
+        NeedWeight = registers.GetFloat(number.BunkerNeedWeight()).ToMaterialWeight();
+        Priority = registers.GetInt(number.BunkerPriority());
+        HighLevel = registers.GetBool(number.BunkerHighLevel());
+        LowLevel = registers.GetBool(number.BunkerLowLevel());
+        FilterActive = registers.GetBool(number.BunkerFilterActive());
     }
 }

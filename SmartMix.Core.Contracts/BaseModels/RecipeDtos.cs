@@ -1,4 +1,4 @@
-namespace SmartMix.Core.Contracts.BaseModels;
+﻿namespace SmartMix.Core.Contracts.BaseModels;
 
 /// <summary>
 /// DTO рецепта

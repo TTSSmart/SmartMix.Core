@@ -1,3 +1,4 @@
+using SmartMix.Core.Domain;
 using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.Runtime.Serialization;
@@ -56,6 +57,9 @@ public class ViberConfig : ICloneable<ViberConfig>
     [DataMember]
     public int MotoHours { get; set; }
 
+    [DataMember]
+    public bool MotoHoursEnabled { get; set; } = true;
+
     public ViberConfig Clone() => (ViberConfig)MemberwiseClone();
 }
 
@@ -78,12 +82,11 @@ public class ViberState : ICloneable<ViberState>
 
     public void UpdateFromRegisters(RegistersData registers, int number, ViberConfig config)
     {
-        var nvo = PlcVarsPatterns.Nvo;
 
-        IsWorking = registers.GetBool(nvo.ViberIsWorking(number));
-        CurrentMode = (VibrationAerationMode)registers.GetInt(nvo.ViberCurrentMode(number));
-        MotoHours = registers.GetInt(nvo.ViberMotoHours(number));
-        ErrorCode = registers.GetInt(nvo.ViberErrorCode(number));
+        IsWorking = registers.GetBool(number.ViberIsWorking());
+        CurrentMode = (VibrationAerationMode)registers.GetInt(number.ViberCurrentMode());
+        MotoHours = registers.GetInt(number.ViberMotoHours());
+        ErrorCode = registers.GetInt(number.ViberErrorCode());
     }
 }
 
@@ -146,7 +149,49 @@ public class ValveConfig : ICloneable<ValveConfig>
     [DataMember]
     public bool Inverted { get; set; }
 
-    public ValveConfig Clone() => (ValveConfig)MemberwiseClone();
+    [DataMember]
+    public bool TwoCommands { get; set; }
+
+    [DataMember]
+    public TrailerConfig[] Trailers { get; set; } = Array.Empty<TrailerConfig>();
+
+    [DataMember]
+    public ValveKind Kind { get; set; } = ValveKind.Latch;
+
+    [DataMember]
+    public int IndexLatch { get; set; }
+
+    [DataMember]
+    public int MixerNumber { get; set; }
+
+    public ValveConfig Clone()
+    {
+        var clone = (ValveConfig)MemberwiseClone();
+        clone.Trailers = Trailers.Select(t => t.Clone()).ToArray();
+        return clone;
+    }
+}
+
+/// <summary>
+/// Вид затвора: обычный, вращающийся или затвор смесителя
+/// </summary>
+public enum ValveKind
+{
+    Latch = 0,
+    Rotate = 1,
+    Mixer = 2
+}
+
+/// <summary>
+/// Подключенный дозатор
+/// </summary>
+[DataContract]
+public class AttachedDoser : ICloneable<AttachedDoser>
+{
+    [DataMember]
+    public int Number { get; set; }
+
+    public AttachedDoser Clone() => (AttachedDoser)MemberwiseClone();
 }
 
 [DataContract]
@@ -174,14 +219,13 @@ public class ValveState : ICloneable<ValveState>
 
     public void UpdateFromRegisters(RegistersData registers, int number, ValveConfig config)
     {
-        var nvo = PlcVarsPatterns.Nvo;
 
-        IsOpen = registers.GetBool(nvo.ValveIsOpen(number));
-        IsInAlarm = registers.GetBool(nvo.ValveAlarm(number));
-        Status = (ValveStatus)registers.GetInt(nvo.ValveStatus(number));
-        MotoHours = registers.GetInt(nvo.ValveMotoHours(number));
-        ErrorCode = registers.GetInt(nvo.ValveErrorCode(number));
-        OpenDuration = TimeSpan.FromSeconds(registers.GetInt(nvo.ValveOpenDuration(number)));
+        IsOpen = registers.GetBool(number.ValveIsOpen());
+        IsInAlarm = registers.GetBool(number.ValveAlarm());
+        Status = (ValveStatus)registers.GetInt(number.ValveStatus());
+        MotoHours = registers.GetInt(number.ValveMotoHours());
+        ErrorCode = registers.GetInt(number.ValveErrorCode());
+        OpenDuration = TimeSpan.FromSeconds(registers.GetInt(number.ValveOpenDuration()));
     }
 }
 
@@ -250,12 +294,11 @@ public class TransportLineState : ICloneable<TransportLineState>
 
     public void UpdateFromRegisters(RegistersData registers, int number, TransportLineConfig config)
     {
-        var nvo = PlcVarsPatterns.Nvo;
 
-        IsRunning = registers.GetBool(nvo.TransportLineIsRunning(number));
-        MotoHours = registers.GetInt(nvo.TransportLineMotoHours(number));
-        ErrorCode = registers.GetInt(nvo.TransportLineErrorCode(number));
-        RunningTime = TimeSpan.FromSeconds(registers.GetInt(nvo.TransportLineRunningTime(number)));
+        IsRunning = registers.GetBool(number.TransportLineIsRunning());
+        MotoHours = registers.GetInt(number.TransportLineMotoHours());
+        ErrorCode = registers.GetInt(number.TransportLineErrorCode());
+        RunningTime = TimeSpan.FromSeconds(registers.GetInt(number.TransportLineRunningTime()));
     }
 }
 
@@ -321,12 +364,11 @@ public class CompressorState : ICloneable<CompressorState>
 
     public void UpdateFromRegisters(RegistersData registers, int number, CompressorConfig config)
     {
-        var nvo = PlcVarsPatterns.Nvo;
 
-        IsRunning = registers.GetBool(nvo.CompressorIsRunning(number));
-        IsLowPressure = registers.GetBool(nvo.CompressorLowPressure(number));
-        CurrentPressure = registers.GetFloat(nvo.CompressorPressure(number)).ToMaterialWeight();
-        MotoHours = registers.GetInt(nvo.CompressorMotoHours(number));
-        ErrorCode = registers.GetInt(nvo.CompressorErrorCode(number));
+        IsRunning = registers.GetBool(number.CompressorIsRunning());
+        IsLowPressure = registers.GetBool(number.CompressorLowPressure());
+        CurrentPressure = registers.GetFloat(number.CompressorPressure()).ToMaterialWeight();
+        MotoHours = registers.GetInt(number.CompressorMotoHours());
+        ErrorCode = registers.GetInt(number.CompressorErrorCode());
     }
 }

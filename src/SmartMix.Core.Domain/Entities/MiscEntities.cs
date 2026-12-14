@@ -1,8 +1,10 @@
-using SmartMix.Core.Domain.ValueObjects;
+﻿using SmartMix.Core.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 
 namespace SmartMix.Core.Domain.Entities;
+
+using SmartMix.Core.Domain.Enums;
 
 /// <summary>
 /// Состояние блокировки

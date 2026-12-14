@@ -1,8 +1,9 @@
-using SmartMix.Core.Application.Interfaces;
+﻿using SmartMix.Core.Application.Interfaces;
 using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.ValueObjects;
 using SmartMix.Core.Domain.Events;
 using SmartMix.Core.Domain.Specifications;
+using SmartMix.Core.Domain;
 
 namespace SmartMix.Core.Application.UseCases.Bunkers;
 
@@ -31,31 +32,31 @@ public class SetBunkerComponentUseCase
         if (bunker == null)
             return SetBunkerComponentResult.Failure("Бункер не найден");
 
-        var component = await _componentRepository.GetByIdAsync(command.MaterialId.Value, ct);
+        var component = await _componentRepository.GetByIdAsync(command.MaterialId, ct);
         if (component == null)
             return SetBunkerComponentResult.Failure("Компонент не найден");
 
         var oldMaterialId = bunker.ComponentId;
-        bunker.ComponentId = command.MaterialId;
+        bunker.ComponentId = (MaterialId)command.MaterialId;
 
         await _bunkerRepository.UpdateAsync(bunker, ct);
 
         _eventPublisher.Publish(new BunkerComponentChangedEvent
         {
             BunkerNumber = command.BunkerNumber,
-            OldMaterialId = oldMaterialId,
-            NewMaterialId = command.MaterialId.Value,
+            OldMaterialId = oldMaterialId.Value,
+            NewMaterialId = command.MaterialId,
             ChangedBy = command.UserId
         });
 
-        return SetBunkerComponentResult.Success(bunker);
+        return SetBunkerComponentResult.Succeeded(bunker);
     }
 }
 
 public record SetBunkerComponentCommand(int BunkerNumber, int LineNumber, int MaterialId, int UserId);
 public record SetBunkerComponentResult(bool Success, string? ErrorMessage, Bunker? Bunker)
 {
-    public static SetBunkerComponentResult Success(Bunker bunker) => new(true, null, bunker);
+    public static SetBunkerComponentResult Succeeded(Bunker bunker) => new(true, null, bunker);
     public static SetBunkerComponentResult Failure(string error) => new(false, error, null);
 }
 
@@ -89,14 +90,14 @@ public class ToggleBunkerUseCase
             ChangedBy = command.UserId
         });
 
-        return ToggleBunkerResult.Success(bunker);
+        return ToggleBunkerResult.Succeeded(bunker);
     }
 }
 
 public record ToggleBunkerCommand(int BunkerNumber, int LineNumber, bool IsOn, int UserId);
 public record ToggleBunkerResult(bool Success, string? ErrorMessage, Bunker? Bunker)
 {
-    public static ToggleBunkerResult Success(Bunker bunker) => new(true, null, bunker);
+    public static ToggleBunkerResult Succeeded(Bunker bunker) => new(true, null, bunker);
     public static ToggleBunkerResult Failure(string error) => new(false, error, null);
 }
 
@@ -120,23 +121,20 @@ public class CalibrateBunkerUseCase
         if (bunker == null)
             return CalibrateBunkerResult.Failure("Бункер не найден");
 
-        var nvi = PlcVarsPatterns.Nvi;
+        await _plcClient.WriteVariableAsync(
+            string.Format(PlcVarsPatterns.Nvi.BunkerCalibWeight, command.BunkerNumber),
+            command.ReferenceWeight.Grams, ct);
 
-        await _plcClient.WriteSingleRegisterAsync(
-            (ushort)nvi.BunkerCalibWeight(command.BunkerNumber),
-            (ushort)command.ReferenceWeight.Grams, ct);
+        await _plcClient.WriteVariableAsync(
+            string.Format(PlcVarsPatterns.Nvi.BunkerCalibCommand, command.BunkerNumber), 1, ct);
 
-        await _plcClient.WriteSingleRegisterAsync(
-            (ushort)nvi.BunkerCalibCommand(command.BunkerNumber),
-            1, ct);
-
-        return CalibrateBunkerResult.Success();
+        return CalibrateBunkerResult.Succeeded();
     }
 }
 
 public record CalibrateBunkerCommand(int BunkerNumber, int LineNumber, MaterialWeight ReferenceWeight);
 public record CalibrateBunkerResult(bool Success, string? ErrorMessage)
 {
-    public static CalibrateBunkerResult Success() => new(true, null);
+    public static CalibrateBunkerResult Succeeded() => new(true, null);
     public static CalibrateBunkerResult Failure(string error) => new(false, error);
 }

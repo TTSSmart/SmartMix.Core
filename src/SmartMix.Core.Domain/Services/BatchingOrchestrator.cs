@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Entities;
+﻿using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.Entities.Mechanisms;
 using SmartMix.Core.Domain.ValueObjects;
 using SmartMix.Core.Domain.Enums;
@@ -50,7 +50,7 @@ public class BatchingOrchestrator
             Timestamp = DateTime.UtcNow
         });
 
-        return BatchingResult.Success(context);
+        return BatchingResult.Succeeded(context);
     }
 
     /// <summary>
@@ -89,7 +89,7 @@ public class BatchingOrchestrator
             Timestamp = DateTime.UtcNow
         });
 
-        return DosingCommandResult.Success(plcCommand);
+        return DosingCommandResult.Succeeded(plcCommand);
     }
 
     /// <summary>
@@ -192,7 +192,7 @@ public class BatchingOrchestrator
             Timestamp = DateTime.UtcNow
         });
 
-        return BatchCompletionResult.Success(context.Application.Id);
+        return BatchCompletionResult.Succeeded(context.Application.Id);
     }
 
     private bool IsDosingComplete(MaterialVolume material, BatchingContext context)
@@ -265,7 +265,7 @@ public class BatchingResult
     [DataMember] public string? ErrorMessage { get; set; }
     [DataMember] public BatchingContext? Context { get; set; }
 
-    public static BatchingResult Success(BatchingContext context) => new() { Success = true, Context = context };
+    public static BatchingResult Succeeded(BatchingContext context) => new() { Success = true, Context = context };
     public static BatchingResult Failure(string error) => new() { Success = false, ErrorMessage = error };
 }
 
@@ -292,7 +292,7 @@ public class DosingCommandResult
     [DataMember] public string? ErrorMessage { get; set; }
     [DataMember] public PlcDosingCommand? Command { get; set; }
 
-    public static DosingCommandResult Success(PlcDosingCommand cmd) => new() { Success = true, Command = cmd };
+    public static DosingCommandResult Succeeded(PlcDosingCommand cmd) => new() { Success = true, Command = cmd };
     public static DosingCommandResult Failure(string error) => new() { Success = false, ErrorMessage = error };
 }
 
@@ -313,7 +313,7 @@ public class BatchCompletionResult
     [DataMember] public string? ErrorMessage { get; set; }
     [DataMember] public int ApplicationId { get; set; }
 
-    public static BatchCompletionResult Success(int appId) => new() { Success = true, ApplicationId = appId };
+    public static BatchCompletionResult Succeeded(int appId) => new() { Success = true, ApplicationId = appId };
     public static BatchCompletionResult Failure(string error) => new() { Success = false, ErrorMessage = error };
 }
 

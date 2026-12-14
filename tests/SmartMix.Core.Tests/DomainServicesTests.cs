@@ -1,4 +1,4 @@
-using FluentAssertions;
+﻿using FluentAssertions;
 using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.Entities.Mechanisms;
 using SmartMix.Core.Domain.ValueObjects;

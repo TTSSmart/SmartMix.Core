@@ -1,4 +1,4 @@
-namespace SmartMix.Core.Domain.Enums;
+﻿namespace SmartMix.Core.Domain.Enums;
 
 /// <summary>
 /// Тип механизма
@@ -26,13 +26,14 @@ public enum MechanicsType
 /// <summary>
 /// Статус дозатора
 /// </summary>
+/// <remarks>Значения 0–3 совпадают с PLC (BSU.Mechanisms/Enums/DoserStatus.cs); 4+ — только в домене.</remarks>
 public enum DoserStatus
 {
-    Unknown = 0,
-    Ready = 1,           // Готов
-    Dosing = 2,          // Дозирование
-    Unloading = 3,       // Выгрузка
-    Waiting = 4,         // Ожидание
+    Ready = 0,           // Свободен (legacy Free)
+    Dosing = 1,          // Загрузка/дозирование (legacy Load)
+    Waiting = 2,         // Ожидание (legacy Wait)
+    Unloading = 3,       // Выгрузка (legacy Unload)
+    Unknown = 4,
     Error = 5,           // Ошибка
     Calibrating = 6,     // Калибровка
     Washing = 7,         // Промывка
@@ -42,13 +43,14 @@ public enum DoserStatus
 /// <summary>
 /// Статус смесителя
 /// </summary>
+/// <remarks>Значения 0–3 совпадают с PLC (BSU.Mechanisms/Enums/MixerStatus.cs); 4+ — только в домене.</remarks>
 public enum MixerStatus
 {
-    Unknown = 0,
-    Ready = 1,           // Готов
-    Loading = 2,         // Загрузка
-    Mixing = 3,          // Перемешивание
-    Unloading = 4,       // Выгрузка
+    Ready = 0,           // Свободен (legacy Free)
+    Loading = 1,         // Загрузка (legacy Load)
+    Mixing = 2,          // Перемешивание (legacy Mixing)
+    Unloading = 3,       // Выгрузка (legacy Unload)
+    Unknown = 4,
     Waiting = 5,         // Ожидание команды
     Error = 6,           // Ошибка
     Washing = 7,         // Промывка
@@ -56,19 +58,18 @@ public enum MixerStatus
     Maintenance = 9      // Обслуживание
 }
 
-/// <summary>
-/// Статус скипа
-/// </summary>
+/// <remarks>Значения 0–5 совпадают с PLC (BSU.Mechanisms/Enums/SkipStatus.cs); 6+ — только в домене.</remarks>
 public enum SkipStatus
 {
-    Unknown = 0,
-    Ready = 1,           // Готов
-    Loading = 2,         // Загрузка
-    MovingUp = 3,        // Подъем
-    MovingDown = 4,      // Опускание
-    Unloading = 5,       // Выгрузка
-    Waiting = 6,         // Ожидание
-    Error = 7            // Ошибка
+    Ready = 0,           // Свободен (legacy Free)
+    MovingUp = 1,        // Движение (legacy Move)
+    Loading = 2,         // Загрузка (legacy Load)
+    Waiting = 3,         // Ожидание (legacy Wait)
+    UnloadDelay = 4,     // Задержка выгрузки (legacy UnloadDelay)
+    Unloading = 5,       // Выгрузка (legacy Unload)
+    Unknown = 6,
+    MovingDown = 7,      // Опускание
+    Error = 8            // Ошибка
 }
 
 /// <summary>

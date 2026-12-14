@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Enums;
+﻿using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
@@ -20,6 +20,11 @@ public class Bunker : Entity<int>, ICloneable<Bunker>
 
     [DataMember]
     public MaterialId ComponentId { get; set; }
+
+    /// <summary>
+    /// Навигационное свойство: компонент бункера.
+    /// </summary>
+    public Component? Component { get; set; }
 
     [DataMember]
     public string Title { get; set; } = string.Empty;

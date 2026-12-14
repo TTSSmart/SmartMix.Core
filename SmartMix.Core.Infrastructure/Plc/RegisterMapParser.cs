@@ -1,4 +1,4 @@
-using SmartMix.Core.Application.Abstractions;
+﻿using SmartMix.Core.Application.Abstractions;
 using SmartMix.Core.Infrastructure.Plc.Variables;
 
 namespace SmartMix.Core.Infrastructure.Plc;

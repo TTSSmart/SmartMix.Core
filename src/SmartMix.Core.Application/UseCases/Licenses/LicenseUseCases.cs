@@ -1,5 +1,5 @@
-using SmartMix.Core.Application.Interfaces;
-using SmartMix.Core.Domain.Entities.Licenses;
+﻿using SmartMix.Core.Application.Interfaces;
+using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.Events;
 
 namespace SmartMix.Core.Application.UseCases.Licenses;
@@ -26,14 +26,14 @@ public class ActivateLicenseUseCase
 
         var license = await _licenseService.GetCurrentLicenseAsync(ct);
 
-        return ActivateLicenseResult.Success(license);
+        return ActivateLicenseResult.Succeeded(license);
     }
 }
 
 public record ActivateLicenseCommand(string SerialNumber);
 public record ActivateLicenseResult(bool Success, string? ErrorMessage, LicenseInfo? License)
 {
-    public static ActivateLicenseResult Success(LicenseInfo? license) => new(true, null, license);
+    public static ActivateLicenseResult Succeeded(LicenseInfo? license) => new(true, null, license);
     public static ActivateLicenseResult Failure(string error) => new(false, error, null);
 }
 

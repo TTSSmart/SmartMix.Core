@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Entities;
+﻿using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.ValueObjects;
 using SmartMix.Core.Domain.Enums;
 using System.Collections.Generic;
@@ -28,10 +28,10 @@ public static class RecipeCalculator
         foreach (var structure in recipe.Components)
         {
             var percentage = structure.Percentage / totalPercent;
-            var volume = Volume.FromCubicMeters(totalVolume.CubicMeters * (double)percentage);
+            var volume = Volume.FromCubicMeters(totalVolume.CubicMeters * percentage);
 
             var density = GetMaterialDensity(structure.ComponentId);
-            var weight = MaterialWeight.FromKg(volume.CubicMeters * (double)density * 1000);
+            var weight = MaterialWeight.FromKg(volume.CubicMeters * density * 1000m);
 
             result.Add(new MaterialVolume
             {
@@ -66,7 +66,7 @@ public static class RecipeCalculator
             return MaterialWeight.Zero;
 
         var correctionFactor = (targetMoisture.Percent - actualMoisture.Percent) / (100 - actualMoisture.Percent);
-        var correction = MaterialWeight.FromKg(dryWeight.Kilograms * (double)correctionFactor);
+        var correction = MaterialWeight.FromKg(dryWeight.Kilograms * correctionFactor);
 
         return correction;
     }
@@ -84,10 +84,10 @@ public static class RecipeCalculator
             return Volume.Zero;
 
         var waterKg = totalDryWeight.Kilograms *
-            (double)(targetMoisture.Percent - currentMoisture.Percent) /
-            (100 - (double)targetMoisture.Percent);
+            (targetMoisture.Percent - currentMoisture.Percent) /
+            (100m - targetMoisture.Percent);
 
-        return Volume.FromCubicMeters((decimal)waterKg / 1000m);
+        return Volume.FromCubicMeters(waterKg / 1000m);
     }
 
     /// <summary>
@@ -100,7 +100,7 @@ public static class RecipeCalculator
         MaterialWeight minFore,
         MaterialWeight maxFore)
     {
-        var fore = MaterialWeight.FromKg(currentFlowRate.Kilograms * valveResponseTime.TotalSeconds);
+        var fore = MaterialWeight.FromKg(currentFlowRate.Kilograms * (decimal)valveResponseTime.TotalSeconds);
 
         if (fore.Kilograms < minFore.Kilograms) fore = minFore;
         if (fore.Kilograms > maxFore.Kilograms) fore = maxFore;

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using SmartMix.Core.Application.Common;
 using System.Text.Json;
 
 namespace SmartMix.Core.API.Middleware;
@@ -39,8 +40,7 @@ public class ErrorHandlingMiddleware
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized", exception.Message, "UNAUTHORIZED"),
             KeyNotFoundException => (StatusCodes.Status404NotFound, "Not Found", exception.Message, "NOT_FOUND"),
             InvalidOperationException => (StatusCodes.Status409Conflict, "Conflict", exception.Message, "INVALID_OPERATION"),
-            BusinessRuleException bre => (StatusCodes.Status422UnprocessableEntity, "Business Rule Violation", bre.Message, bre.ErrorCode),
-            NotFoundException nfe => (StatusCodes.Status404NotFound, "Not Found", nfe.Message, "NOT_FOUND"),
+            BusinessRuleException bre => (StatusCodes.Status422UnprocessableEntity, "Business Rule Violation", bre.Message, bre.ErrorCode ?? "BUSINESS_RULE"),
             _ => (StatusCodes.Status500InternalServerError, "Internal Server Error",
                 _env.IsDevelopment() ? exception.Message : "An unexpected error occurred", "INTERNAL_ERROR")
         };

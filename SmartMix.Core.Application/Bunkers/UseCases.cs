@@ -1,4 +1,4 @@
-using SmartMix.Core.Application.Abstractions;
+﻿using SmartMix.Core.Application.Abstractions;
 using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.ValueObjects;
 using SmartMix.Core.Domain.Events;

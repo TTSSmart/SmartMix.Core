@@ -1,4 +1,4 @@
-using SmartMix.Core.Infrastructure.Plc.Enums;
+﻿using SmartMix.Core.Infrastructure.Plc.Enums;
 
 namespace SmartMix.Core.Infrastructure.Plc.Variables;
 

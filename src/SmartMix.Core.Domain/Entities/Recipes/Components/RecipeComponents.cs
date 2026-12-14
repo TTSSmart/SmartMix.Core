@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Enums;
+﻿using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
@@ -18,6 +18,11 @@ public class RecipeComponent : ICloneable<RecipeComponent>
     [DataMember]
     [Required, MaxLength(100)]
     public string ComponentName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Навигационное свойство: компонент.
+    /// </summary>
+    public Component? Component { get; set; }
 
     [DataMember]
     [Range(0.01, 100)]

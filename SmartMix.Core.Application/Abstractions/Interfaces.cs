@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Entities;
+﻿using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.Entities.Licenses;
 using SmartMix.Core.Domain.ValueObjects;
 using ApplicationEntity = SmartMix.Core.Domain.Entities.Application;
@@ -88,6 +88,13 @@ public interface IPlcClient
     Task WriteSingleRegisterAsync(ushort address, ushort value, CancellationToken ct = default);
     Task WriteMultipleRegistersAsync(ushort startAddress, ushort[] values, CancellationToken ct = default);
     bool IsConnected { get; }
+
+    // Typed variable access (returns raw values)
+    int GetIntValue(string name);
+    uint GetUIntValue(string name);
+    float GetFloatValue(string name);
+    bool GetBoolValue(string name);
+    ushort[] GetArrayValue(string name);
     event Action<bool> ConnectionChanged;
     event Action<ushort[], ushort> RegistersUpdated; // values, startAddress
 }

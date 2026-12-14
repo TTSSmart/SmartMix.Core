@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Enums;
+﻿using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
@@ -71,23 +71,3 @@ public class ApplicationInfoToMechanics : ICloneable<ApplicationInfoToMechanics>
     public ApplicationInfoToMechanics Clone() => (ApplicationInfoToMechanics)MemberwiseClone();
 }
 
-/// <summary>
-/// Калибровка влажности смесителя для заявки
-/// </summary>
-[DataContract]
-public class ApplicationCalibrationMixHum : ICloneable<ApplicationCalibrationMixHum>
-{
-    [DataMember]
-    public Moisture TargetMoisture { get; set; } = Moisture.Zero;
-
-    [DataMember]
-    public Moisture CurrentMoisture { get; set; } = Moisture.Zero;
-
-    [DataMember]
-    public MaterialWeight Correction { get; set; } = MaterialWeight.Zero;
-
-    [DataMember]
-    public bool UseAutoCorrection { get; set; } = true;
-
-    public ApplicationCalibrationMixHum Clone() => (ApplicationCalibrationMixHum)MemberwiseClone();
-}

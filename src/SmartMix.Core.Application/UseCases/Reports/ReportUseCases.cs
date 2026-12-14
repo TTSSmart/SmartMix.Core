@@ -1,4 +1,4 @@
-using SmartMix.Core.Application.Interfaces;
+﻿using SmartMix.Core.Application.Interfaces;
 using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.ValueObjects;
 using SmartMix.Core.Domain.Events;
@@ -95,8 +95,8 @@ public class GenerateApplicationProtocolUseCase
             ProductName = application.Product?.Name ?? string.Empty,
             Volume = application.Volume.CubicMeters,
             FactVolume = application.FactVolume.CubicMeters,
-            StartTime = application.StartTime,
-            EndTime = application.EndTime,
+            StartTime = application.StartTime ?? DateTime.MinValue,
+            EndTime = application.EndTime ?? DateTime.MinValue,
             IsCompleted = application.IsCompleted,
             Layers = application.Layers.Select(l => new LayerProtocolDto
             {

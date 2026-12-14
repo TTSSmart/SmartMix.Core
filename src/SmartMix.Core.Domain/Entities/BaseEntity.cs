@@ -1,14 +1,12 @@
-using SmartMix.Core.Domain.ValueObjects;
+﻿using SmartMix.Core.Domain.ValueObjects;
 using System.Runtime.Serialization;
 
 namespace SmartMix.Core.Domain.Entities;
 
-/// <summary>
-/// Базовый интерфейс для клонирования сущностей
-/// </summary>
-public interface ICloneable
+/// <summary>Типизированное клонирование доменных моделей.</summary>
+public interface ICloneable<out T>
 {
-    object Clone();
+    T Clone();
 }
 
 /// <summary>
@@ -33,9 +31,13 @@ public abstract class Entity<TId> where TId : struct
         Id = id;
     }
 
+    /// <summary>Назначает идентификатор сущности после создания в хранилище.</summary>
+    public void AssignId(TId id) => Id = id;
+
     public virtual void UpdateTimestamp() => UpdatedAt = DateTime.UtcNow;
 
-    public abstract object Clone();
+    public virtual object Clone() => MemberwiseClone();
+
 }
 
 /// <summary>
@@ -46,6 +48,4 @@ public abstract class Entity : Entity<int>
 {
     protected Entity() : base() { }
     protected Entity(int id) : base(id) { }
-
-    public override object Clone() => MemberwiseClone();
 }

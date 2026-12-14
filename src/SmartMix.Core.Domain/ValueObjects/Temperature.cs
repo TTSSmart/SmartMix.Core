@@ -1,4 +1,4 @@
-namespace SmartMix.Core.Domain.ValueObjects;
+﻿namespace SmartMix.Core.Domain.ValueObjects;
 
 /// <summary>
 /// Температура в градусах Цельсия (Value Object)

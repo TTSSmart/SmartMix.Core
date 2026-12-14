@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Enums;
+﻿using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
@@ -30,7 +30,7 @@ public abstract class ReportBase : ICloneable<ReportBase>
 /// Отчет по заявке
 /// </summary>
 [DataContract]
-public class ApplicationReport : ReportBase, ICloneable<ApplicationReport>
+public class ApplicationReport : ReportBase
 {
     public ApplicationReport() { Type = ReportType.Application; }
 
@@ -130,7 +130,7 @@ public class BatchReportMaterialExt : BatchReportMaterial, ICloneable<BatchRepor
 /// Протокол партии (замеса)
 /// </summary>
 [DataContract]
-public class BatchReport : ReportBase, ICloneable<BatchReport>
+public class BatchReport : ReportBase
 {
     public BatchReport() { Type = ReportType.Application; }
 
@@ -193,7 +193,7 @@ public class BatchReport : ReportBase, ICloneable<BatchReport>
 /// Протокол партии для печати
 /// </summary>
 [DataContract]
-public class ProtocolBatchReport : ReportBase, ICloneable<ProtocolBatchReport>
+public class ProtocolBatchReport : ReportBase
 {
     public ProtocolBatchReport() { Type = ReportType.Application; }
 
@@ -253,7 +253,7 @@ public class ApplicationFilter : ICloneable<ApplicationFilter>
 /// Отчет по потреблению
 /// </summary>
 [DataContract]
-public class ConsumptionReport : ReportBase, ICloneable<ConsumptionReport>
+public class ConsumptionReport : ReportBase
 {
     public ConsumptionReport() { Type = ReportType.Consumption; }
 
@@ -275,7 +275,7 @@ public class ConsumptionReport : ReportBase, ICloneable<ConsumptionReport>
         clone.Materials = Materials.Select(m => m.Clone()).ToList();
         clone.BunkerBreakdown = BunkerBreakdown.ToDictionary(
             k => k.Key,
-            v => v.Value.ToDictionary(m => m.Key, v2 => v2.Value.Clone()));
+            v => v.Value.ToDictionary(m => m.Key, v2 => v2.Value));
         return clone;
     }
 
@@ -311,7 +311,7 @@ public class ConsumptionMaterial : ICloneable<ConsumptionMaterial>
 /// Отчет по бункерам
 /// </summary>
 [DataContract]
-public class BunkerConsumptionReport : ReportBase, ICloneable<BunkerConsumptionReport>
+public class BunkerConsumptionReport : ReportBase
 {
     public BunkerConsumptionReport() { Type = ReportType.Bunker; }
 
@@ -374,7 +374,7 @@ public class BunkerConsumptionTemplate : ICloneable<BunkerConsumptionTemplate>
 }
 
 [DataContract]
-public class BunkerConsumptionReportExt : BunkerConsumptionReport, ICloneable<BunkerConsumptionReportExt>
+public class BunkerConsumptionReportExt : BunkerConsumptionReport
 {
     [DataMember]
     public List<BunkerConsumptionTemplate> Templates { get; set; } = new();
@@ -390,7 +390,7 @@ public class BunkerConsumptionReportExt : BunkerConsumptionReport, ICloneable<Bu
 }
 
 [DataContract]
-public class ExpenditureReport : ReportBase, ICloneable<ExpenditureReport>
+public class ExpenditureReport : ReportBase
 {
     public ExpenditureReport() { Type = ReportType.Consumption; }
 
@@ -402,6 +402,63 @@ public class ExpenditureReport : ReportBase, ICloneable<ExpenditureReport>
 
     [DataMember]
     public List<ExpenditureItem> Items { get; set; } = new();
+
+    [DataMember]
+    public string MaterialName { get; set; } = string.Empty;
+
+    [DataMember]
+    public int MaterialID { get; set; }
+
+    [DataMember]
+    public int MaterialOldID { get; set; }
+
+    [DataMember]
+    public string MaterialType { get; set; } = string.Empty;
+
+    [DataMember]
+    public Guid _1CGuid { get; set; }
+
+    [DataMember]
+    public ComponentType ComponentType { get; set; }
+
+    [DataMember]
+    public MaterialWeight RatedConsumption { get; set; } = MaterialWeight.Zero;
+
+    [DataMember]
+    public MaterialWeight RatedConsumptionWithoutCorrection { get; set; } = MaterialWeight.Zero;
+
+    [DataMember]
+    public decimal WaterPerceprion { get; set; }
+
+    [DataMember]
+    public MaterialWeight ManualConsumption { get; set; } = MaterialWeight.Zero;
+
+    [DataMember]
+    public MaterialWeight AutoConsumption { get; set; } = MaterialWeight.Zero;
+
+    [DataMember]
+    public MaterialWeight ActualConsumption { get; set; } = MaterialWeight.Zero;
+
+    [DataMember]
+    public decimal AutoCorrection { get; set; }
+
+    [DataMember]
+    public decimal ManualCorrection { get; set; }
+
+    [DataMember]
+    public decimal HumidityCorrection { get; set; }
+
+    [DataMember]
+    public decimal BalanceError { get; set; }
+
+    [DataMember]
+    public decimal BalanceErrorPercent { get; set; }
+
+    [DataMember]
+    public decimal FactBalanceError { get; set; }
+
+    [DataMember]
+    public decimal FactBalanceErrorPercent { get; set; }
 
     public override ReportBase Clone()
     {
@@ -433,7 +490,7 @@ public class ExpenditureItem : ICloneable<ExpenditureItem>
 }
 
 [DataContract]
-public class VolumeReport : ReportBase, ICloneable<VolumeReport>
+public class VolumeReport : ReportBase
 {
     public VolumeReport() { Type = ReportType.Application; }
 

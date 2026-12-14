@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Entities;
+﻿using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.ValueObjects;
 using SmartMix.Core.Domain.Events;
 using System.Runtime.Serialization;
@@ -76,9 +76,9 @@ public class ConsumptionTracker
     /// <summary>
     /// Получить отчет по потреблению за период
     /// </summary>
-    public ConsumptionReport GetReport(DateTime from, DateTime to)
+    public ConsumptionReportSummary GetReport(DateTime from, DateTime to)
     {
-        var report = new ConsumptionReport
+        var report = new ConsumptionReportSummary
         {
             From = from,
             To = to,
@@ -138,7 +138,7 @@ public class MaterialConsumption
 }
 
 [DataContract]
-public class ConsumptionReport
+public class ConsumptionReportSummary
 {
     [DataMember] public DateTime From { get; set; }
     [DataMember] public DateTime To { get; set; }

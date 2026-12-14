@@ -1,4 +1,4 @@
-namespace SmartMix.Core.Domain.ValueObjects;
+﻿namespace SmartMix.Core.Domain.ValueObjects;
 
 /// <summary>
 /// Влажность материала в процентах (Value Object)

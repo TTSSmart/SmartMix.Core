@@ -20,8 +20,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\SmartMix.Core.API\SmartMix.Core.API.csproj" />
-    <ProjectReference Include="..\..\SmartMix.Core.Infrastructure\SmartMix.Core.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\SmartMix.Core.API\SmartMix.Core.API.csproj" />
+    <ProjectReference Include="..\..\src\SmartMix.Core.Infrastructure\SmartMix.Core.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

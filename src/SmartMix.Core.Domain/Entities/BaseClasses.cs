@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.ValueObjects;
+﻿using SmartMix.Core.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 
@@ -86,9 +86,13 @@ public class BaseEvent : ICloneable<BaseEvent>
 public static class DomainExtensions
 {
     public static MaterialWeight ToMaterialWeight(this decimal kg) => MaterialWeight.FromKg(kg);
+    public static MaterialWeight ToMaterialWeight(this float kg) => MaterialWeight.FromKg((decimal)kg);
     public static Moisture ToMoisture(this decimal percent) => Moisture.FromPercent(percent);
+    public static Moisture ToMoisture(this float percent) => Moisture.FromPercent((decimal)percent);
     public static Temperature ToTemperature(this decimal celsius) => Temperature.FromCelsius(celsius);
+    public static Temperature ToTemperature(this float celsius) => Temperature.FromCelsius((decimal)celsius);
     public static Volume ToVolume(this decimal m3) => Volume.FromCubicMeters(m3);
+    public static Volume ToVolume(this float m3) => Volume.FromCubicMeters((decimal)m3);
     public static MaterialId ToMaterialId(this int id) => new MaterialId { Value = id };
     public static RecipeId ToRecipeId(this int id) => new RecipeId { Value = id };
     public static BunkerNumber ToBunkerNumber(this byte num) => BunkerNumber.From(num);

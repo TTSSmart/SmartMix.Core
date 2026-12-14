@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Enums;
+﻿using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
@@ -18,8 +18,18 @@ public class Application : Entity<int>, ICloneable<Application>
     [DataMember]
     public int ClientId { get; set; }
 
+    /// <summary>
+    /// Навигационное свойство: клиент.
+    /// </summary>
+    public Client? Client { get; set; }
+
     [DataMember]
     public int CarId { get; set; }
+
+    /// <summary>
+    /// Навигационное свойство: автомобиль.
+    /// </summary>
+    public Car? Car { get; set; }
 
     [DataMember]
     public Volume Volume { get; set; }
@@ -78,6 +88,21 @@ public class Application : Entity<int>, ICloneable<Application>
     [DataMember]
     public int ProductId { get; set; }
 
+    /// <summary>
+    /// Навигационное свойство: продукция.
+    /// </summary>
+    public Product? Product { get; set; }
+
+    // 1C integration
+    [DataMember]
+    public Guid _1CGuid { get; set; } = Guid.Empty;
+
+    [DataMember]
+    [MaxLength(50)]
+    public string _1CNumber { get; set; } = string.Empty;
+
+    public string ExternalId => _1CGuid != Guid.Empty ? _1CGuid.ToString() : _1CNumber;
+
     [DataMember]
     public List<ApplicationLayer> Layers { get; set; } = new();
 
@@ -105,7 +130,7 @@ public class Application : Entity<int>, ICloneable<Application>
 
     public bool IsActive => IsRunning && !IsCompleted && !IsDeleted;
 
-    public Application Clone()
+    public override Application Clone()
     {
         var clone = (Application)MemberwiseClone();
         clone.Layers = Layers.Select(l => l.Clone()).ToList();
@@ -146,7 +171,12 @@ public class ApplicationLayer : Entity<int>, ICloneable<ApplicationLayer>
     [DataMember]
     public Recipe? Recipe { get; set; }
 
-    public ApplicationLayer Clone()
+    /// <summary>
+    /// Навигационное свойство: заявка.
+    /// </summary>
+    public Application? Application { get; set; }
+
+    public override ApplicationLayer Clone()
     {
         var clone = (ApplicationLayer)MemberwiseClone();
         return clone;
@@ -160,13 +190,16 @@ public class ApplicationLayer : Entity<int>, ICloneable<ApplicationLayer>
 public class ApplicationCalibrationMixHum : ICloneable<ApplicationCalibrationMixHum>
 {
     [DataMember]
-    public MaterialWeight TargetMoisture { get; set; } = MaterialWeight.Zero;
+    public bool IsCalibRecipe { get; set; }
 
     [DataMember]
-    public MaterialWeight CurrentMoisture { get; set; } = MaterialWeight.Zero;
+    public LevelHumidity Level { get; set; }
 
     [DataMember]
-    public MaterialWeight Correction { get; set; } = MaterialWeight.Zero;
+    public float VolumeWater { get; set; }
+
+    [DataMember]
+    public bool IsCalibWaterRecipe { get; set; }
 
     public ApplicationCalibrationMixHum Clone() => (ApplicationCalibrationMixHum)MemberwiseClone();
 }

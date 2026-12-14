@@ -1,4 +1,4 @@
-namespace SmartMix.Core.Domain.ValueObjects;
+﻿namespace SmartMix.Core.Domain.ValueObjects;
 
 /// <summary>
 /// Объем в кубических метрах (Value Object)

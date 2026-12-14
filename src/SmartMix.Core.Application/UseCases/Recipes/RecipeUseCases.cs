@@ -1,4 +1,4 @@
-using SmartMix.Core.Application.Interfaces;
+﻿using SmartMix.Core.Application.Interfaces;
 using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.ValueObjects;
 using SmartMix.Core.Domain.Events;
@@ -30,7 +30,7 @@ public class CreateRecipeUseCase
     {
         foreach (var structure in command.Structures)
         {
-            var component = await _componentRepository.GetByIdAsync(structure.ComponentId.Value, ct);
+            var component = await _componentRepository.GetByIdAsync(structure.ComponentId, ct);
             if (component == null)
                 return CreateRecipeResult.Failure($"Компонент {structure.ComponentId} не найден");
         }
@@ -42,24 +42,28 @@ public class CreateRecipeUseCase
             UseAutoCorrection = command.UseAutoCorrection,
             UserId = command.UserId,
             EditDate = DateTime.UtcNow,
-            RecipeCategory = new RecipeCategory { Id = command.CategoryId },
+            RecipeCategory = new RecipeCategory(),
             RecipeTimeSettings = new RecipeTimeSettings { Id = command.TimeSetId },
-            RecipeMixerSet = new RecipeMixerSet { Id = command.MixerSetId },
-            Structures = command.Structures.Select(s => new RecipeComponent
+            RecipeMixerSet = new RecipeMixerSet(),
+            Components = command.Structures.Select(s => new RecipeComponent
             {
-                ComponentId = s.ComponentId,
+                ComponentId = (MaterialId)s.ComponentId,
                 ComponentName = s.ComponentName,
                 Percentage = s.Percentage,
-                TargetWeight = s.TargetWeight,
+                TargetWeight = MaterialWeight.FromKg(s.TargetWeightKg),
                 Correct = s.Correct
             }).ToList()
         };
+        recipe.RecipeCategory.AssignId(command.CategoryId);
+        recipe.RecipeMixerSet.AssignId(command.MixerSetId);
+        recipe.TimeSetId = (RecipeId)command.TimeSetId;
+        recipe.MixerSetId = (RecipeId)command.MixerSetId;
 
         var validation = RecipeCalculator.ValidateRecipe(recipe);
         if (!validation.IsValid)
             return CreateRecipeResult.Failure($"Рецепт невалиден: {validation}");
 
-        recipe.Id = await _recipeRepository.CreateAsync(recipe, ct);
+        recipe.AssignId(await _recipeRepository.CreateAsync(recipe, ct));
 
         _eventPublisher.Publish(new RecipeCreatedEvent
         {
@@ -68,7 +72,7 @@ public class CreateRecipeUseCase
             CreatedBy = command.UserId
         });
 
-        return CreateRecipeResult.Success(recipe);
+        return CreateRecipeResult.Succeeded(recipe);
     }
 }
 
@@ -91,7 +95,7 @@ public record RecipeStructureDto(
 
 public record CreateRecipeResult(bool Success, string? ErrorMessage, Recipe? Recipe)
 {
-    public static CreateRecipeResult Success(Recipe recipe) => new(true, null, recipe);
+    public static CreateRecipeResult Succeeded(Recipe recipe) => new(true, null, recipe);
     public static CreateRecipeResult Failure(string error) => new(false, error, null);
 }
 
@@ -133,12 +137,12 @@ public class UpdateRecipeUseCase
 
         if (command.Structures != null)
         {
-            recipe.Structures = command.Structures.Select(s => new RecipeComponent
+            recipe.Components = command.Structures.Select(s => new RecipeComponent
             {
-                ComponentId = s.ComponentId,
+                ComponentId = (MaterialId)s.ComponentId,
                 ComponentName = s.ComponentName,
                 Percentage = s.Percentage,
-                TargetWeight = s.TargetWeight,
+                TargetWeight = MaterialWeight.FromKg(s.TargetWeightKg),
                 Correct = s.Correct
             }).ToList();
             changes["Structures"] = "Updated";
@@ -158,7 +162,7 @@ public class UpdateRecipeUseCase
             Changes = changes
         });
 
-        return UpdateRecipeResult.Success(recipe);
+        return UpdateRecipeResult.Succeeded(recipe);
     }
 }
 
@@ -172,7 +176,7 @@ public record UpdateRecipeCommand(
 
 public record UpdateRecipeResult(bool Success, string? ErrorMessage, Recipe? Recipe)
 {
-    public static UpdateRecipeResult Success(Recipe recipe) => new(true, null, recipe);
+    public static UpdateRecipeResult Succeeded(Recipe recipe) => new(true, null, recipe);
     public static UpdateRecipeResult Failure(string error) => new(false, error, null);
 }
 
@@ -204,7 +208,7 @@ public record CalculateMaterialsResult
     public List<MaterialVolume> Materials { get; init; } = new();
     public Volume TotalVolume { get; init; }
 
-    public static CalculateMaterialsResult Success(List<MaterialVolume> materials, Volume totalVolume)
+    public static CalculateMaterialsResult Succeeded(List<MaterialVolume> materials, Volume totalVolume)
         => new() { Success = true, Materials = materials, TotalVolume = totalVolume };
     public static CalculateMaterialsResult Failure(string error)
         => new() { Success = false, ErrorMessage = error };

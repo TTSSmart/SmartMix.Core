@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Enums;
+﻿using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
@@ -140,8 +140,8 @@ public class HumidityAndDensityCalculator : IRecipeCalculator
         if (component == null) return MaterialWeight.Zero;
 
         var density = GetMaterialDensity(materialId);
-        var volumeForComponent = Volume.FromCubicMeters(volume.CubicMeters * (double)component.Percentage / 100);
-        return MaterialWeight.FromKg(volumeForComponent.CubicMeters * (double)density * 1000);
+        var volumeForComponent = Volume.FromCubicMeters(volume.CubicMeters * component.Percentage / 100m);
+        return MaterialWeight.FromKg(volumeForComponent.CubicMeters * density * 1000m);
     }
 
     public Moisture CalculateTargetMoisture(Recipe recipe)
@@ -149,9 +149,9 @@ public class HumidityAndDensityCalculator : IRecipeCalculator
         // Упрощенная формула - средневзвешенная по компонентам
         var totalMoisture = recipe.Components
             .Where(c => c.ComponentId.Value > 0)
-            .Sum(c => (double)c.Percentage * (double)GetComponentMoisture(c.ComponentId));
+            .Sum(c => c.Percentage * GetComponentMoisture(c.ComponentId));
 
-        return Moisture.FromPercent((decimal)totalMoisture / 100);
+        return Moisture.FromPercent(totalMoisture / 100m);
     }
 
     public Volume CalculateWaterVolume(Recipe recipe, Volume totalVolume)
@@ -161,8 +161,8 @@ public class HumidityAndDensityCalculator : IRecipeCalculator
 
         if (targetMoisture.IsZero) return Volume.Zero;
 
-        var waterKg = dryWeight.Kilograms * (double)targetMoisture.Fraction / (1 - (double)targetMoisture.Fraction);
-        return Volume.FromCubicMeters((decimal)waterKg / 1000m);
+        var waterKg = dryWeight.Kilograms * targetMoisture.Fraction / (1m - targetMoisture.Fraction);
+        return Volume.FromCubicMeters(waterKg / 1000m);
     }
 
     public List<MaterialVolume> CalculateAllMaterials(Recipe recipe, Volume totalVolume)
@@ -175,7 +175,7 @@ public class HumidityAndDensityCalculator : IRecipeCalculator
             {
                 MaterialId = component.ComponentId,
                 MaterialName = component.ComponentName,
-                Volume = Volume.FromCubicMeters(totalVolume.CubicMeters * (double)component.Percentage / 100),
+                Volume = Volume.FromCubicMeters(totalVolume.CubicMeters * component.Percentage / 100m),
                 Weight = weight,
                 Percentage = component.Percentage
             });

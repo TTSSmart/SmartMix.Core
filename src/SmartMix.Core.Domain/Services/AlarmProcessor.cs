@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Entities;
+﻿using SmartMix.Core.Domain.Entities;
 using SmartMix.Core.Domain.Entities.Mechanisms;
 using SmartMix.Core.Domain.ValueObjects;
 using SmartMix.Core.Domain.Enums;
@@ -57,7 +57,7 @@ public class AlarmProcessor
 
                 _eventPublisher.Publish(new AlarmRaisedEvent
                 {
-                    MechanismType = mechanism.Type,
+                    MechanismType = (int)mechanism.Type,
                     MechanismNumber = mechanism.Number,
                     Alarm = alarm,
                     Timestamp = DateTime.UtcNow
@@ -81,9 +81,9 @@ public class AlarmProcessor
 
             _eventPublisher.Publish(new AlarmClearedEvent
             {
-                MechanismType = mechanism.Type,
+                MechanismType = (int)mechanism.Type,
                 MechanismNumber = mechanism.Number,
-                AlarmCode = code,
+                AlarmCode = (int)code,
                 Duration = DateTime.UtcNow - clearedAlarm.RaisedAt,
                 Timestamp = DateTime.UtcNow
             });
@@ -140,7 +140,7 @@ public class AlarmProcessor
         var state = doser.State;
         var config = doser.Config;
 
-        if (state.IsInAlarm)
+        if (doser.IsInAlarm)
         {
             alarms.Add(new AlarmInfo
             {
@@ -199,7 +199,7 @@ public class AlarmProcessor
             });
         }
 
-        if (state.MotorCurrent > (double)config.MaxCurrent.Kilograms)
+        if (state.MotorCurrent > config.MaxCurrent.Kilograms)
         {
             alarms.Add(new AlarmInfo
             {
@@ -369,7 +369,7 @@ public class AlarmProcessor
             _eventPublisher.Publish(new AlarmAcknowledgedEvent
             {
                 MechanismKey = mechanismKey,
-                AlarmCode = code,
+                AlarmCode = (int)code,
                 UserId = userId,
                 Timestamp = DateTime.UtcNow
             });

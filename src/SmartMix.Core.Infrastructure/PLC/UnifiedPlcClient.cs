@@ -1,10 +1,15 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SmartMix.Core.Application.Interfaces;
 using SmartMix.Core.Domain.ValueObjects;
 using SmartMix.Core.Infrastructure.Configuration;
+using SmartMix.Core.Infrastructure.Plc.Variables;
+using SmartMix.Core.Infrastructure.Plc.Enums;
+using System.Collections.Concurrent;
+using System.IO;
+using System.Xml;
 
-namespace SmartMix.Core.Infrastructure.PLC;
+namespace SmartMix.Core.Infrastructure.Plc;
 
 /// <summary>
 /// Единый клиент ПЛК - объединяет функционал опроса, типизированные переменные, мок-режим
@@ -16,7 +21,6 @@ public sealed class UnifiedPlcClient : IPlcClient, IAsyncDisposable
     private readonly ILogger<UnifiedPlcClient> _logger;
 
     private readonly ConcurrentDictionary<string, PlcVariable> _variables = new();
-    private RegisterMap? _registerMap;
     private bool _isPolling;
     private CancellationTokenSource? _pollingCts;
 
@@ -35,7 +39,7 @@ public sealed class UnifiedPlcClient : IPlcClient, IAsyncDisposable
         _options = options;
         _logger = logger;
 
-        _modbusClient.OnException += (s, e) => _logger.LogError(e.Exception, "Modbus exception");
+        _modbusClient.OnException += (s, e) => _logger.LogError("Modbus exception: {Message}", e.Message);
         _modbusClient.OnResponse += (s, e) => _logger.LogDebug("Modbus response: Function={Function}, DataLength={Length}", e.Function, e.Data.Length);
     }
 
@@ -62,7 +66,87 @@ public sealed class UnifiedPlcClient : IPlcClient, IAsyncDisposable
 
     private void CreateVariables()
     {
-        // TODO: Создать переменные на основе _registerMap
+        var xmlPath = _options.Value.RegisterMapXml;
+        if (string.IsNullOrWhiteSpace(xmlPath) || !File.Exists(xmlPath))
+        {
+            _logger.LogWarning("Register map file not found: {Path}", xmlPath);
+            return;
+        }
+
+        try
+        {
+            var doc = new XmlDocument();
+            doc.Load(xmlPath);
+
+            var registersNode = doc.SelectSingleNode("//RegistersList");
+            if (registersNode == null)
+            {
+                _logger.LogWarning("RegistersList node not found in {Path}", xmlPath);
+                return;
+            }
+
+            var lines = registersNode.InnerText
+                .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (var rawLine in lines)
+            {
+                var line = rawLine.Trim();
+                if (string.IsNullOrWhiteSpace(line)) continue;
+
+                var parts = line.Split(';');
+                if (parts.Length < 4) continue;
+
+                var type = parts[0].Trim().ToUpperInvariant();
+                var name = parts[1].Trim();
+                if (string.IsNullOrWhiteSpace(name)) continue;
+
+                if (!ushort.TryParse(parts[2].Trim(), out var address)) continue;
+
+                var access = parts[3].Trim().ToUpperInvariant();
+
+                PlcVariable? variable = type switch
+                {
+                    "BOOL" or "BIT" => new BoolVariable(name, address, 1, ParseAccess(access), ""),
+                    "INT" or "INT16" or "SHORT" or "DINT" or "INT32" or "LONG" => new IntVariable(name, address, ParseAccess(access), ""),
+                    "UINT" or "UINT16" or "WORD" or "USHORT" or "UDINT" or "UINT32" or "DWORD" or "ULONG" => new UIntVariable(name, address, ParseAccess(access), ""),
+                    "FLOAT" or "REAL" or "SINGLE" or "DOUBLE" => new FloatVariable(name, address, ParseAccess(access), ""),
+                    _ when type.StartsWith("ARRAY") => CreateArrayVariable(name, address, type, ParseAccess(access)),
+                    _ => null
+                };
+
+                if (variable != null)
+                {
+                    _variables[name] = variable;
+                }
+            }
+
+            _logger.LogInformation("Created {Count} PLC variables from {Path}", _variables.Count, xmlPath);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to load register map from {Path}", xmlPath);
+        }
+    }
+
+    private static VariableAccessLevel ParseAccess(string access)
+    {
+        return access switch
+        {
+            "R" => VariableAccessLevel.Read,
+            "RW" or "W" => VariableAccessLevel.ReadWrite,
+            _ => VariableAccessLevel.Read
+        };
+    }
+
+    private static ArrayVariable? CreateArrayVariable(string name, ushort address, string type, VariableAccessLevel access)
+    {
+        int size = 1;
+        if (type.Contains(':'))
+        {
+            var sizePart = type.Split(':')[1];
+            int.TryParse(sizePart, out size);
+        }
+        return new ArrayVariable(name, address, (byte)Math.Max(1, size), access, "");
     }
 
     public async Task ConnectAsync(CancellationToken ct = default)
@@ -157,7 +241,13 @@ public sealed class UnifiedPlcClient : IPlcClient, IAsyncDisposable
     {
         foreach (var (name, variable) in _variables)
         {
-            // TODO: Обновить переменные на основе _registerMap
+            if (variable.Address < startAddress) continue;
+            var offset = variable.Address - startAddress;
+            if (offset + variable.Size > values.Length) continue;
+
+            var data = new ushort[variable.Size];
+            Array.Copy(values, offset, data, 0, variable.Size);
+            variable.UpdateFromRaw(data);
         }
     }
 
@@ -171,6 +261,23 @@ public sealed class UnifiedPlcClient : IPlcClient, IAsyncDisposable
     public async Task WriteSingleRegisterAsync(ushort address, ushort value, CancellationToken ct = default)
     {
         await _modbusClient.WriteSingleRegisterAsync(address, value, ct);
+    }
+
+    public async Task WriteVariableAsync(string variableName, object value, CancellationToken ct = default)
+    {
+        if (!_variables.TryGetValue(variableName, out var variable))
+            throw new KeyNotFoundException($"PLC variable '{variableName}' is not configured.");
+
+        if (variable.AccessLevel == VariableAccessLevel.Read)
+            throw new InvalidOperationException($"PLC variable '{variableName}' is read-only.");
+
+        var rawValues = variable.ConvertToRaw(value);
+        if (rawValues.Length == 1)
+            await _modbusClient.WriteSingleRegisterAsync(variable.Address, rawValues[0], ct);
+        else
+            await _modbusClient.WriteMultipleRegistersAsync(variable.Address, rawValues, ct);
+
+        variable.UpdateFromRaw(rawValues);
     }
 
     public async Task WriteMultipleRegistersAsync(ushort startAddress, ushort[] values, CancellationToken ct = default)
@@ -192,6 +299,37 @@ public sealed class UnifiedPlcClient : IPlcClient, IAsyncDisposable
     public UIntVariable? GetUInt(string name) => GetVariable<UIntVariable>(name);
     public FloatVariable? GetFloat(string name) => GetVariable<FloatVariable>(name);
     public ArrayVariable? GetArray(string name) => GetVariable<ArrayVariable>(name);
+
+    // === ITypedPlcClient Implementation ===
+    public int GetIntValue(string name)
+    {
+        var v = GetVariable<IntVariable>(name);
+        return v?.Value ?? 0;
+    }
+
+    public uint GetUIntValue(string name)
+    {
+        var v = GetVariable<UIntVariable>(name);
+        return v?.Value ?? 0;
+    }
+
+    public float GetFloatValue(string name)
+    {
+        var v = GetVariable<FloatVariable>(name);
+        return v?.Value ?? 0f;
+    }
+
+    public bool GetBoolValue(string name)
+    {
+        var v = GetVariable<BoolVariable>(name);
+        return v?.Value ?? false;
+    }
+
+    public ushort[] GetArrayValue(string name)
+    {
+        var v = GetVariable<ArrayVariable>(name);
+        return v?.Values?.ToArray() ?? Array.Empty<ushort>();
+    }
 
     public bool TryGetVariable(string name, out PlcVariable? variable) => _variables.TryGetValue(name, out variable);
 
@@ -221,3 +359,4 @@ public sealed class UnifiedPlcClient : IPlcClient, IAsyncDisposable
         _modbusClient.Dispose();
     }
 }
+

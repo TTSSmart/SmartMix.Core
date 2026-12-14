@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using SmartMix.Core.Application.Abstractions;
 using SmartMix.Core.Infrastructure.Persistence.Database;
 using MySql.Data.MySqlClient;

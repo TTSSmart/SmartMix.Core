@@ -4,6 +4,7 @@ public class PlcOptions
 {
     public const string SectionName = "Plc";
 
+    public int LineNumber { get; set; } = 1;
     public string Host { get; set; } = "192.168.1.100";
     public int Port { get; set; } = 502;
     public byte UnitId { get; set; } = 1;
@@ -13,7 +14,8 @@ public class PlcOptions
     public int PollIntervalMs { get; set; } = 100;
     public int TimeoutMs { get; set; } = 3000;
     public string RegisterMapCsv { get; set; } = "registers.csv";
-    public string RegisterMapType { get; set; } = "Csv";
+    public string RegisterMapXml { get; set; } = "l1.xml";
+    public string RegisterMapType { get; set; } = "Xml";
 }
 
 public class DatabaseOptions

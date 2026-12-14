@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.ValueObjects;
+﻿using SmartMix.Core.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 

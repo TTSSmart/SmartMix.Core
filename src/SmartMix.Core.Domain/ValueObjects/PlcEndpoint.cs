@@ -1,4 +1,4 @@
-namespace SmartMix.Core.Domain.ValueObjects;
+﻿namespace SmartMix.Core.Domain.ValueObjects;
 
 /// <summary>
 /// Конечная точка подключения к ПЛК
@@ -22,5 +22,6 @@ public readonly record struct PlcEndpoint
     }
 
     public string ConnectionString => $"{Host}:{Port}";
+    public static PlcEndpoint Empty => new("0.0.0.0", 502, 1);
     public override string ToString() => $"{Host}:{Port} (UnitId={UnitId})";
 }

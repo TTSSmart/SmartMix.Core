@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Enums;
+﻿using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
@@ -23,6 +23,14 @@ public class Recipe : Entity<int>
 
     [DataMember]
     public int UserId { get; set; }
+
+    [DataMember]
+    public int ClientId { get; set; }
+
+    /// <summary>
+    /// Навигационное свойство: клиент-владелец рецепта.
+    /// </summary>
+    public Client? Client { get; set; }
 
     [DataMember]
     public DateTime EditDate { get; set; } = DateTime.UtcNow;
@@ -72,7 +80,7 @@ public class Recipe : Entity<int>
     public decimal TotalPercentage => Components.Sum(c => c.Percentage);
     public bool IsValidForProduction => TotalPercentage > 99.9m && TotalPercentage < 100.1m && Components.All(c => !c.ComponentId.IsEmpty);
 
-    public override object Clone()
+    public override Recipe Clone()
     {
         var clone = (Recipe)MemberwiseClone();
         clone.Components = Components.Select(c => (RecipeComponent)c.Clone()).ToList();

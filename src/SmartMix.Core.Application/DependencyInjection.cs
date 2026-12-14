@@ -1,4 +1,4 @@
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using SmartMix.Core.Application.Interfaces;
 using SmartMix.Core.Application.UseCases.Batching;
 using SmartMix.Core.Application.UseCases.Recipes;
@@ -17,7 +17,6 @@ public static class DependencyInjection
     {
         // Domain Services
         services.AddSingleton<BatchingOrchestrator>();
-        services.AddSingleton<RecipeCalculator>();
         services.AddSingleton<ConsumptionTracker>();
         services.AddSingleton<AlarmProcessor>();
         services.AddSingleton<IDomainEventPublisher, InMemoryDomainEventPublisher>();

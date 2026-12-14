@@ -1,4 +1,4 @@
-using SmartMix.Core.Application.Abstractions;
+﻿using SmartMix.Core.Application.Abstractions;
 using SmartMix.Core.Domain.Entities.Licenses;
 using SmartMix.Core.Domain.Events;
 

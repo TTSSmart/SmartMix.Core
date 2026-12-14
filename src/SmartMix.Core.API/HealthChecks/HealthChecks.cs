@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using SmartMix.Core.Application.Interfaces;
+using SmartMix.Core.Infrastructure.Persistence.Database;
 
 namespace SmartMix.Core.API.HealthChecks;
 

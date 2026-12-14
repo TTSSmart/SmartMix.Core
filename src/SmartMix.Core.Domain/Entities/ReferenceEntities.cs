@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Enums;
+﻿using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
@@ -29,6 +29,11 @@ public class Component : Entity<int>, ICloneable<Component>
 
     [DataMember]
     public int SortOrder { get; set; }
+
+    /// <summary>
+    /// Навигационное свойство: бункеры, в которых используется компонент.
+    /// </summary>
+    public List<Bunker> Bunkers { get; set; } = new();
 
     public Component Clone() => (Component)MemberwiseClone();
 }
@@ -62,6 +67,11 @@ public class Client : Entity<int>, ICloneable<Client>
     [DataMember]
     public bool IsActive { get; set; } = true;
 
+    /// <summary>
+    /// Навигационное свойство: автомобили клиента.
+    /// </summary>
+    public List<Car> Cars { get; set; } = new();
+
     public Client Clone() => (Client)MemberwiseClone();
 }
 
@@ -80,6 +90,10 @@ public class Car : Entity<int>, ICloneable<Car>
     public string Model { get; set; } = string.Empty;
 
     [DataMember]
+    [MaxLength(100)]
+    public string Driver { get; set; } = string.Empty;
+
+    [DataMember]
     public int ClientId { get; set; }
 
     [DataMember]
@@ -90,6 +104,11 @@ public class Car : Entity<int>, ICloneable<Car>
 
     [DataMember]
     public bool IsActive { get; set; } = true;
+
+    /// <summary>
+    /// Навигационное свойство: клиент-владелец.
+    /// </summary>
+    public Client? Client { get; set; }
 
     public Car Clone() => (Car)MemberwiseClone();
 }
@@ -127,6 +146,9 @@ public class Product : Entity<int>, ICloneable<Product>
 public class ProductLayer : ICloneable<ProductLayer>
 {
     [DataMember]
+    public int ProductId { get; set; }
+
+    [DataMember]
     public int Number { get; set; }
 
     [DataMember]
@@ -134,6 +156,11 @@ public class ProductLayer : ICloneable<ProductLayer>
 
     [DataMember]
     public Volume Volume { get; set; }
+
+    /// <summary>
+    /// Навигационное свойство: рецепт слоя.
+    /// </summary>
+    public Recipe? Recipe { get; set; }
 
     public ProductLayer Clone() => (ProductLayer)MemberwiseClone();
 }

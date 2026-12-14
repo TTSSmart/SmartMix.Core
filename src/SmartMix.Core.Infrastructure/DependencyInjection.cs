@@ -4,10 +4,11 @@ using SmartMix.Core.Application.Interfaces;
 using SmartMix.Core.Infrastructure.Persistence;
 using SmartMix.Core.Infrastructure.Persistence.Repositories;
 using SmartMix.Core.Infrastructure.Persistence.Database;
+using SmartMix.Core.Infrastructure.Persistence.Migrations;
 using SmartMix.Core.Infrastructure.Logging;
 using SmartMix.Core.Infrastructure.Configuration;
 using SmartMix.Core.Infrastructure.Services;
-using SmartMix.Core.Infrastructure.PLC;
+using SmartMix.Core.Infrastructure.Plc;
 using Serilog;
 
 namespace SmartMix.Core.Infrastructure;
@@ -41,20 +42,51 @@ public static class DependencyInjection
         services.AddScoped<IComponentRepository, ComponentRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IReportRepository, ReportRepository>();
+        services.AddScoped<IClientRepository, ClientRepository>();
+        services.AddScoped<ICarRepository, CarRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<ISettingsRepository, SettingsRepository>();
+        services.AddScoped<IMotoHourRepository, MotoHourRepository>();
+        services.AddScoped<IEventLogRepository, EventLogRepository>();
+        services.AddScoped<IAlarmLogRepository, AlarmLogRepository>();
+        services.AddScoped<IConsumptionLogRepository, ConsumptionLogRepository>();
+        services.AddScoped<IArchiveRecipeRepository, ArchiveRecipeRepository>();
+        services.AddScoped<IHistoryRecipeRepository, HistoryRecipeRepository>();
+        services.AddScoped<BatchQueueService>();
+        services.AddScoped<MechanicsService>();
+        services.AddScoped<ConsistencyService>();
+        services.AddScoped<LoggingService>();
+        services.AddScoped<AutoStartService>();
+        services.AddScoped<IntegrationService>();
+        services.AddScoped<StockService>();
+        services.AddScoped<ReportingService>();
+        services.AddScoped<PanelService>();
+        services.AddSingleton<LockService>();
+        services.AddScoped<ILicenseRepository, LicenseRepository>();
+        services.AddScoped<IPanelRepository, PanelRepository>();
+        services.AddScoped<IRecipeCategoryRepository, RecipeCategoryRepository>();
+        services.AddScoped<IRecipeTimeSettingsRepository, RecipeTimeSettingsRepository>();
+        services.AddScoped<IRecipeMixerSetRepository, RecipeMixerSetRepository>();
 
         // PLC
-        services.AddSingleton<ModbusTcpClient>();
+        services.AddSingleton(sp =>
+        {
+            var plcOptions = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<PlcOptions>>().Value;
+            return new ModbusTcpClient(plcOptions.Host, plcOptions.Port) { UnitId = plcOptions.UnitId };
+        });
         services.AddSingleton<IPlcClient, ModbusTcpClientWrapper>();
-        services.AddSingleton<IPlcRegisterMapParser, CsvRegisterMapParser>();
 
         // Services
         services.AddScoped<ILicenseService, LicenseService>();
         services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<TelegramService>();
+        services.AddScoped<WebService>();
+        services.AddScoped<CleanupService>();
+        services.AddScoped<BackupService>();
+        services.AddScoped<CleaningCyclogramService>();
+        services.AddScoped<SerialNumberService>();
         services.AddScoped<ISettingsService, SettingsService>();
         services.AddScoped<IMotoHourService, MotoHourService>();
-
-        // Logging
-        services.AddSingleton<ILogger, SerilogLogger>();
 
         // Migrations
         services.AddMigrations(configuration);

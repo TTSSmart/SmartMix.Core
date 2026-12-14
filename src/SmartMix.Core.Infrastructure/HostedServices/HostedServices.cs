@@ -1,7 +1,8 @@
-using Microsoft.Extensions.Hosting;
+﻿using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SmartMix.Core.Application.Interfaces;
+using SmartMix.Core.Application.AutoStart;
 using SmartMix.Core.Domain.Services;
 using SmartMix.Core.Domain.Events;
 using SmartMix.Core.Infrastructure.Configuration;
@@ -120,9 +121,22 @@ public class PlcPollingHostedService : BackgroundService
     {
         _logger.LogWarning("PLC connection {Status}", connected ? "restored" : "lost");
 
-        _eventPublisher.Publish(connected
-            ? new PlcConnectionRestoredEvent { PlcAddress = $"{_options.Value.Host}:{_options.Value.Port}", LineNumber = _options.Value.LineNumber }
-            : new PlcConnectionLostEvent { PlcAddress = $"{_options.Value.Host}:{_options.Value.Port}", LineNumber = _options.Value.LineNumber });
+        if (connected)
+        {
+            _eventPublisher.Publish(new PlcConnectionRestoredEvent
+            {
+                PlcAddress = $"{_options.Value.Host}:{_options.Value.Port}",
+                LineNumber = _options.Value.LineNumber
+            });
+        }
+        else
+        {
+            _eventPublisher.Publish(new PlcConnectionLostEvent
+            {
+                PlcAddress = $"{_options.Value.Host}:{_options.Value.Port}",
+                LineNumber = _options.Value.LineNumber
+            });
+        }
     }
 
     private void OnRegistersUpdated(ushort[] values, ushort startAddress)
@@ -224,14 +238,12 @@ public class AlarmMonitoringHostedService : BackgroundService
                         if (!alarm.AcknowledgedAt.HasValue &&
                             DateTime.UtcNow - alarm.RaisedAt > TimeSpan.FromMinutes(1))
                         {
-                            await _notificationService.SendAlarmAsync(new AlarmNotification
-                            {
-                                MechanismType = key / 100,
-                                MechanismNumber = key % 100,
-                                AlarmCode = (int)alarm.Code,
-                                Message = alarm.Message,
-                                Timestamp = alarm.RaisedAt
-                            }, stoppingToken);
+                            await _notificationService.SendAlarmAsync(new AlarmNotification(
+                                key / 100,
+                                key % 100,
+                                (int)alarm.Code,
+                                alarm.Message,
+                                alarm.RaisedAt), stoppingToken);
                         }
                     }
                 }

@@ -1,3 +1,4 @@
+using SmartMix.Core.Domain;
 using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.Runtime.Serialization;
@@ -111,7 +112,7 @@ public class MixerConfig : ICloneable<MixerConfig>
 public class MixerState : ICloneable<MixerState>
 {
     [DataMember]
-    public MixerStatus Status { get; set; }
+    public MixerStatus Status { get; set; } = MixerStatus.Unknown;
 
     [DataMember]
     public int BatchPhase { get; set; }
@@ -162,24 +163,22 @@ public class MixerState : ICloneable<MixerState>
 
     public void UpdateFromRegisters(RegistersData registers, int number, MixerConfig config)
     {
-        var nvo = PlcVarsPatterns.Nvo;
-        var nci = PlcVarsPatterns.Nci;
 
-        Status = (MixerStatus)registers.GetInt(nci.MixerBatchPhase(number));
-        BatchPhase = registers.GetInt(nci.MixerBatchPhase(number));
-        CurrentVolume = registers.GetFloat(nvo.MixerCurrentVolume(number)).ToVolume();
-        CurrentWeight = registers.GetFloat(nvo.MixerCurrentWeight(number)).ToMaterialWeight();
-        CurrentMoisture = registers.GetFloat(nvo.MixerMoisture(number)).ToMoisture();
-        CurrentRecipeId = registers.GetInt(nvo.MixerRecipeNumber(number));
-        CurrentBatchNumber = registers.GetInt(nvo.MixerBatchNumber(number));
-        ApplicationNumber = registers.GetInt(nvo.MixerApplicationNumber(number));
-        RemainingMixTime = TimeSpan.FromSeconds(registers.GetInt(nvo.MixerRemainingMixTime(number)));
-        RemainingUnloadTime = TimeSpan.FromSeconds(registers.GetInt(nvo.MixerRemainingUnloadTime(number)));
-        RemainingStartTime = TimeSpan.FromSeconds(registers.GetInt(nvo.MixerRemainingStartTime(number)));
-        IsPaused = registers.GetBool(nvo.MixerIsPaused(number));
-        MotorCurrent = registers.GetFloat(nvo.MixerMotorCurrent(number));
-        MotoHours = registers.GetInt(nvo.MixerMotoHours(number));
-        ErrorCode = registers.GetInt(nvo.MixerErrorCode(number));
+        Status = (MixerStatus)registers.GetInt(number.MixerBatchPhase());
+        BatchPhase = registers.GetInt(number.MixerBatchPhase());
+        CurrentVolume = registers.GetFloat(number.MixerCurrentVolume()).ToVolume();
+        CurrentWeight = registers.GetFloat(number.MixerCurrentWeight()).ToMaterialWeight();
+        CurrentMoisture = registers.GetFloat(number.MixerMoisture()).ToMoisture();
+        CurrentRecipeId = registers.GetInt(number.MixerRecipeNumber());
+        CurrentBatchNumber = registers.GetInt(number.MixerBatchNumber());
+        ApplicationNumber = registers.GetInt(number.MixerApplicationNumber());
+        RemainingMixTime = TimeSpan.FromSeconds(registers.GetInt(number.MixerRemainingMixTime()));
+        RemainingUnloadTime = TimeSpan.FromSeconds(registers.GetInt(number.MixerRemainingUnloadTime()));
+        RemainingStartTime = TimeSpan.FromSeconds(registers.GetInt(number.MixerRemainingStartTime()));
+        IsPaused = registers.GetBool(number.MixerIsPaused());
+        MotorCurrent = (decimal)registers.GetFloat(number.MixerMotorCurrent());
+        MotoHours = registers.GetInt(number.MixerMotoHours());
+        ErrorCode = registers.GetInt(number.MixerErrorCode());
     }
 }
 
@@ -214,15 +213,13 @@ public class MixerGate : ICloneable<MixerGate>
 
     public void UpdateFromRegisters(RegistersData registers, int mixerNumber)
     {
-        var nvo = PlcVarsPatterns.Nvo;
-        var nvi = PlcVarsPatterns.Nvi;
 
-        Status = (GateStatus)registers.GetInt(nvo.MixerGateStatus(mixerNumber, GateNumber));
-        PulseCount = registers.GetInt(nvi.MixerGatePulseCount(mixerNumber, GateNumber));
-        PulseTime = TimeSpan.FromMilliseconds(registers.GetInt(nvi.MixerGatePulseTime(mixerNumber, GateNumber)));
-        DelayTime = TimeSpan.FromMilliseconds(registers.GetInt(nvi.MixerGateDelayTime(mixerNumber, GateNumber)));
-        DontCloseAfterImpulse = registers.GetBool(nvi.MixerGateDontCloseAfterImpulse(mixerNumber, GateNumber));
-        UseSettingsFromRecipe = registers.GetBool(nvi.MixerGateUseFromRecipe(mixerNumber, GateNumber));
-        SensorDelayToActive = TimeSpan.FromSeconds(registers.GetInt(nvi.MixerGateSensorDelay(mixerNumber, GateNumber)));
+        Status = (GateStatus)registers.GetInt(mixerNumber.MixerGateStatus(GateNumber));
+        PulseCount = registers.GetInt(mixerNumber.MixerGatePulseCount(GateNumber));
+        PulseTime = TimeSpan.FromMilliseconds(registers.GetInt(mixerNumber.MixerGatePulseTime(GateNumber)));
+        DelayTime = TimeSpan.FromMilliseconds(registers.GetInt(mixerNumber.MixerGateDelayTime(GateNumber)));
+        DontCloseAfterImpulse = registers.GetBool(mixerNumber.MixerGateDontCloseAfterImpulse(GateNumber));
+        UseSettingsFromRecipe = registers.GetBool(mixerNumber.MixerGateUseFromRecipe(GateNumber));
+        SensorDelayToActive = TimeSpan.FromSeconds(registers.GetInt(mixerNumber.MixerGateSensorDelay(GateNumber)));
     }
 }

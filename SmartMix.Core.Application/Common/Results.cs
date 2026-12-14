@@ -1,4 +1,4 @@
-namespace SmartMix.Core.Application.Common;
+﻿namespace SmartMix.Core.Application.Common;
 
 /// <summary>
 /// Базовый результат операции

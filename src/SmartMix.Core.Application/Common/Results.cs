@@ -1,4 +1,4 @@
-namespace SmartMix.Core.Application.Common;
+﻿namespace SmartMix.Core.Application.Common;
 
 /// <summary>
 /// Базовый результат операции
@@ -8,7 +8,7 @@ public record Result
     public bool Success { get; init; }
     public string? ErrorMessage { get; init; }
 
-    public static Result Success() => new() { Success = true };
+    public static Result Succeeded() => new() { Success = true };
     public static Result Failure(string error) => new() { Success = false, ErrorMessage = error };
 }
 
@@ -19,7 +19,7 @@ public record Result<T> : Result
 {
     public T? Data { get; init; }
 
-    public static Result<T> Success(T data) => new() { Success = true, Data = data };
+    public static Result<T> Succeeded(T data) => new() { Success = true, Data = data };
     public static Result<T> Failure(string error) => new() { Success = false, ErrorMessage = error };
 }
 

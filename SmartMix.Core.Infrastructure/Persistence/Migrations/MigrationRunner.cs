@@ -57,7 +57,7 @@ public class MigrationRunner
     {
         services.AddFluentMigratorCore()
             .ConfigureRunner(rb => rb
-                .AddMySql5()
+                .AddPostgres()
                 .WithGlobalConnectionString(configuration.GetConnectionString("Default") ?? 
                     configuration.GetSection(DatabaseOptions.SectionName).GetValue<string>("ConnectionString"))
                 .ScanIn(typeof(InitialSchema).Assembly).For.Migrations())

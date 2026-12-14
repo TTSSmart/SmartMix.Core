@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>BSU.UI.Base</AssemblyName>
+    <RootNamespace>BSU.UI.Base</RootNamespace>
+    <Description>Порт BSU.UI.Base на .NET 8 (базовые окна, MVVM, поведения, шейдеры).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SmartMix.Desktop.Compat\SmartMix.Desktop.Compat.csproj" />
+    <ProjectReference Include="..\SmartMix.Desktop.Utils\SmartMix.Desktop.Utils.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Shaders\*.fx" />
+    <Resource Include="Shaders\*.ps" />
+  </ItemGroup>
+</Project>

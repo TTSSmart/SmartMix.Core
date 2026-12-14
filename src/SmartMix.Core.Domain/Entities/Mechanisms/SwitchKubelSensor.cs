@@ -1,3 +1,4 @@
+using SmartMix.Core.Domain;
 using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.Runtime.Serialization;
@@ -70,12 +71,11 @@ public class SwitchState : ICloneable<SwitchState>
 
     public void UpdateFromRegisters(RegistersData registers, int number, SwitchConfig config)
     {
-        var nvo = PlcVarsPatterns.Nvo;
 
-        Position = (SwitchPosition)registers.GetInt(nvo.SwitchPosition(number));
-        IsInTransition = registers.GetBool(nvo.SwitchIsMoving(number));
-        MotoHours = registers.GetInt(nvo.SwitchMotoHours(number));
-        ErrorCode = registers.GetInt(nvo.SwitchErrorCode(number));
+        Position = (SwitchPosition)registers.GetInt(number.SwitchPosition());
+        IsInTransition = registers.GetBool(number.SwitchIsMoving());
+        MotoHours = registers.GetInt(number.SwitchMotoHours());
+        ErrorCode = registers.GetInt(number.SwitchErrorCode());
     }
 }
 
@@ -193,18 +193,16 @@ public class KubelState : ICloneable<KubelState>
 
     public void UpdateFromRegisters(RegistersData registers, int number, KubelConfig config)
     {
-        var nvo = PlcVarsPatterns.Nvo;
-        var nvi = PlcVarsPatterns.Nvi;
 
-        Mode = (KubelMode)registers.GetInt(nvo.KubelMode(number));
-        CurrentPost = registers.GetInt(nvo.KubelCurrentPost(number));
-        TargetPost = registers.GetInt(nvi.KubelTargetPost(number));
-        IsMoving = registers.GetBool(nvo.KubelIsMoving(number));
-        GateOpen = registers.GetBool(nvo.KubelGateOpen(number));
-        ViberActive = registers.GetBool(nvo.KubelViberActive(number));
-        MotoHours = registers.GetInt(nvo.KubelMotoHours(number));
-        ErrorCode = registers.GetInt(nvo.KubelErrorCode(number));
-        IsLocked = registers.GetBool(nvo.KubelIsLocked(number));
+        Mode = (KubelMode)registers.GetInt(number.KubelMode());
+        CurrentPost = registers.GetInt(number.KubelCurrentPost());
+        TargetPost = registers.GetInt(number.KubelTargetPost());
+        IsMoving = registers.GetBool(number.KubelIsMoving());
+        GateOpen = registers.GetBool(number.KubelGateOpen());
+        ViberActive = registers.GetBool(number.KubelViberActive());
+        MotoHours = registers.GetInt(number.KubelMotoHours());
+        ErrorCode = registers.GetInt(number.KubelErrorCode());
+        IsLocked = registers.GetBool(number.KubelIsLocked());
     }
 }
 
@@ -317,14 +315,13 @@ public class SensorState : ICloneable<SensorState>
 
     public void UpdateFromRegisters(RegistersData registers, int number, SensorConfig config)
     {
-        var nvo = PlcVarsPatterns.Nvo;
 
-        CurrentMoisture = registers.GetFloat(nvo.SensorMoisture(number)).ToMoisture();
-        CurrentTemperature = registers.GetFloat(nvo.SensorTemperature(number)).ToTemperature();
-        CurrentWeight = registers.GetFloat(nvo.SensorWeight(number)).ToMaterialWeight();
-        RawValue = registers.GetInt(nvo.SensorRawValue(number));
-        IsCalibrated = registers.GetBool(nvo.SensorIsCalibrated(number));
-        ErrorCode = registers.GetInt(nvo.SensorErrorCode(number));
+        CurrentMoisture = registers.GetFloat(number.SensorMoisture()).ToMoisture();
+        CurrentTemperature = registers.GetFloat(number.SensorTemperature()).ToTemperature();
+        CurrentWeight = registers.GetFloat(number.SensorWeight()).ToMaterialWeight();
+        RawValue = registers.GetInt(number.SensorRawValue());
+        IsCalibrated = registers.GetBool(number.SensorIsCalibrated());
+        ErrorCode = registers.GetInt(number.SensorErrorCode());
     }
 }
 

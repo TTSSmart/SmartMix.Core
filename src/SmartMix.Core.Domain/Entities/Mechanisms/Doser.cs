@@ -1,3 +1,4 @@
+using SmartMix.Core.Domain;
 using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.Runtime.Serialization;
@@ -46,9 +47,9 @@ public abstract class Mechanism : Entity<int>, IMechanic, ICloneable<Mechanism>
     [DataMember]
     public DateTime LastUpdate { get; set; }
 
-    public abstract Mechanism Clone();
+    public abstract override Mechanism Clone();
     public abstract void UpdateFromRegisters(RegistersData registers);
-    public abstract void ValidateConfig();
+    public virtual void ValidateConfig() { }
 
     // IMechanic implementation
     MechanicsType IMechanic.Type => Type;
@@ -178,7 +179,7 @@ public class DoserState : ICloneable<DoserState>
     public MaterialWeight NalipWeight { get; set; }
 
     [DataMember]
-    public DoserStatus Status { get; set; }
+    public DoserStatus Status { get; set; } = DoserStatus.Unknown;
 
     [DataMember]
     public int BatchPhase { get; set; }
@@ -205,16 +206,14 @@ public class DoserState : ICloneable<DoserState>
 
     public void UpdateFromRegisters(RegistersData registers, int number, DoserConfig config)
     {
-        var nvo = PlcVarsPatterns.Nvo;
-        var nci = PlcVarsPatterns.Nci;
 
-        CurrentWeight = registers.GetFloat(nvo.DoserCurrentWeight(number)).ToMaterialWeight();
-        TargetWeight = registers.GetFloat(nvo.DoserTargetWeight(number)).ToMaterialWeight();
-        NalipWeight = registers.GetFloat(nci.DoserStikyMass(number)).ToMaterialWeight();
-        Status = (DoserStatus)registers.GetInt(nci.DoserBatchPhase(number));
-        BatchPhase = registers.GetInt(nci.DoserBatchPhase(number));
-        NeedWash = registers.GetBool(nvi.DoserNeedWash(number));
-        ErrorCode = registers.GetInt(nvo.DoserErrorCode(number));
+        CurrentWeight = registers.GetFloat(number.DoserCurrentWeight()).ToMaterialWeight();
+        TargetWeight = registers.GetFloat(number.DoserTargetWeight()).ToMaterialWeight();
+        NalipWeight = registers.GetFloat(number.DoserStikyMass()).ToMaterialWeight();
+        Status = (DoserStatus)registers.GetInt(number.DoserBatchPhase());
+        BatchPhase = registers.GetInt(number.DoserBatchPhase());
+        NeedWash = registers.GetBool(number.DoserNeedWash());
+        ErrorCode = registers.GetInt(number.DoserErrorCode());
     }
 }
 

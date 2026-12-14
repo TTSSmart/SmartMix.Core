@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Enums;
+﻿using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.Collections.Generic;
 
@@ -36,6 +36,26 @@ public class RegistersData
     public IReadOnlyDictionary<string, uint> UInt32Registers => _uintRegisters;
     public IReadOnlyDictionary<string, float> FloatRegisters => _floatRegisters;
     public IReadOnlyDictionary<string, string> StringRegisters => _stringRegisters;
+
+    /// <summary>
+    /// Исходный срез регистров ПЛК и его начальный адрес.
+    /// </summary>
+    public ushort[] RawValues { get; } = Array.Empty<ushort>();
+
+    /// <summary>
+    /// Начальный адрес исходного среза регистров.
+    /// </summary>
+    public ushort StartAddress { get; }
+
+    public RegistersData()
+    {
+    }
+
+    public RegistersData(ushort[] values, ushort startAddress)
+    {
+        RawValues = values ?? Array.Empty<ushort>();
+        StartAddress = startAddress;
+    }
 
     public void SetBool(string name, bool value) => _boolRegisters[name] = value;
     public void SetInt(string name, int value) => _intRegisters[name] = value;

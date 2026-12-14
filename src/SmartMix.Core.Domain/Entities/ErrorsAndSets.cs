@@ -1,4 +1,4 @@
-using SmartMix.Core.Domain.Enums;
+﻿using SmartMix.Core.Domain.Enums;
 using SmartMix.Core.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
@@ -23,7 +23,7 @@ public class Error : Entity<int>, ICloneable<Error>
     public string Description { get; set; } = string.Empty;
 
     [DataMember]
-    public EventLevel Level { get; set; } = EventLevel.Error;
+    public EventLevel Level { get; set; } = EventLevel.Critical;
 
     [DataMember]
     public bool IsActive { get; set; } = true;
@@ -51,7 +51,7 @@ public class MechanicErrorDictionary : ICloneable<MechanicErrorDictionary>
     public string Message { get; set; } = string.Empty;
 
     [DataMember]
-    public EventLevel Level { get; set; } = EventLevel.Error;
+    public EventLevel Level { get; set; } = EventLevel.Critical;
 
     public MechanicErrorDictionary Clone() => (MechanicErrorDictionary)MemberwiseClone();
 }
